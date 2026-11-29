@@ -1,0 +1,258 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PortalRescue AI — Rescue Workspace (Mobile)</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#247B72',
+        'on-primary': '#FFFFFF',
+        'primary-hover': '#1D645D',
+        'primary-container': '#E6F3F1',
+        'on-primary-container': '#003732',
+        'secondary': '#EAF2FA',
+        'on-secondary': '#172B3A',
+        'surface': '#FFFFFF',
+        'on-surface': '#172B3A',
+        'surface-subtle': '#F6F8FA',
+        'on-surface-subtle': '#172B3A',
+        'surface-container': '#F1F5F9',
+        'on-surface-variant': '#475569',
+        'outline': '#CBD5E1',
+        'outline-subtle': '#E2E8F0',
+        'success': '#15803D',
+        'on-success': '#FFFFFF',
+        'success-container': '#ECFDF5',
+        'on-success-container': '#14532D',
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FFFBEB',
+        'on-warning-container': '#78350F',
+        'error': '#B91C1C',
+        'on-error': '#FFFFFF',
+        'error-container': '#FEF2F2',
+        'on-error-container': '#7F1D1D',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '10px',
+        'lg': '12px',
+        'xl': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '64px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['48px', { lineHeight: '56px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['24px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-sm': ['20px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['18px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['15px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-hi': ['15px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '220ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;family=Noto+Sans+Devanagari:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    .font-hi { font-family: 'Noto Sans Devanagari', 'Inter', sans-serif; }
+  </style>
+</head>
+<body class="bg-surface-subtle text-on-surface font-body antialiased">
+  <div class="min-h-[884px] flex flex-col" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- MOBILE WORKSPACE HEADER -->
+    <header class="sticky top-0 z-40 bg-surface border-b border-outline-subtle">
+      <div class="px-gutter-md h-14 flex items-center justify-between gap-gutter-sm">
+        <a href="../landing-mobile/LandingMobile.html" class="inline-flex items-center gap-1 text-on-surface-variant font-label text-label-lg">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_back</span>
+          <span>Home</span>
+        </a>
+        <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Rescue Workspace</span>
+        <span class="px-2 py-0.5 rounded bg-secondary text-on-secondary font-label text-label-sm">Hinglish</span>
+      </div>
+
+      <!-- Mobile Tab Switcher: Rescue Plan vs Conversation -->
+      <div class="px-gutter-md pb-gutter-sm flex gap-gutter-xs">
+        <button type="button" onclick="switchMobileTab(&#39;plan&#39;, this)" class="mob-tab flex-1 py-2 rounded bg-primary text-on-primary font-label text-label-md">Rescue Plan</button>
+        <button type="button" onclick="switchMobileTab(&#39;chat&#39;, this)" class="mob-tab flex-1 py-2 rounded bg-surface-subtle border border-outline-subtle text-on-surface-variant font-label text-label-md">Conversation</button>
+      </div>
+    </header>
+
+    <main class="flex-1 px-gutter-md py-gutter-md flex flex-col gap-gutter-md">
+
+      <!-- TAB 1: RESCUE PLAN & AGENT ACTIVITY -->
+      <div id="tab-plan" class="flex flex-col gap-gutter-md">
+        <!-- Original Question Pill -->
+        <div class="bg-secondary text-on-secondary rounded-lg p-gutter-md">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-on-primary-container">Your Question</span>
+          <p data-design-text-token="body-md" class="font-body text-body-md mt-0.5">
+            NSP mein face authentication error 904 aa raha hai. Kya karun?
+          </p>
+        </div>
+
+        <!-- Compact Agent Activity Summary -->
+        <details class="bg-surface border border-outline-subtle rounded-lg p-gutter-md">
+          <summary class="flex items-center justify-between cursor-pointer font-label text-label-lg text-on-surface">
+            <span class="inline-flex items-center gap-gutter-xs">
+              <span class="material-symbols-outlined text-[18px] text-success" aria-hidden="true">check_circle</span>
+              <span>6 verification steps completed</span>
+            </span>
+            <span class="material-symbols-outlined text-[18px] text-on-surface-variant" aria-hidden="true">expand_more</span>
+          </summary>
+          <ul class="mt-gutter-sm pt-gutter-sm border-t border-outline-subtle flex flex-col gap-1 text-body-sm text-on-surface-variant">
+            <li>• Gemini: Hinglish · NSP Face Auth 904</li>
+            <li>• Scrapingdog: 4 official .gov.in results</li>
+            <li>• Fetched: scholarships.gov.in (HTTP 200)</li>
+            <li>• Checked: 29 Nov 2026, 10:02 IST</li>
+          </ul>
+        </details>
+
+        <!-- Rescue Plan Result -->
+        <article class="bg-surface border border-outline-subtle rounded-lg p-gutter-md shadow-sm flex flex-col gap-gutter-md">
+          <div class="flex items-center justify-between gap-gutter-sm pb-gutter-sm border-b border-outline-subtle">
+            <h1 data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface">What we found</h1>
+            <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-success-container text-on-success-container font-label text-label-sm">
+              <span class="material-symbols-outlined text-[14px]" aria-hidden="true">verified</span>
+              SUPPORTED
+            </span>
+          </div>
+
+          <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">
+            NSP OTR face authentication mein Error 904 tab aata hai jab AadhaarFaceRD app purana ho ya Aadhaar biometric lock on ho.
+          </p>
+
+          <!-- Checklist -->
+          <div class="flex flex-col gap-gutter-sm">
+            <div class="flex items-center justify-between">
+              <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Recommended steps</h2>
+              <span id="mob-progress" data-design-text-token="mono-sm" class="font-mono text-mono-sm text-primary">0 / 3</span>
+            </div>
+            <label class="flex items-start gap-gutter-sm p-gutter-sm rounded bg-surface-subtle border border-outline-subtle">
+              <input type="checkbox" onchange="updateMobChecklist()" class="mob-check mt-1 rounded border-outline text-primary">
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface">Update the AadhaarFaceRD application from Play Store.</span>
+            </label>
+            <label class="flex items-start gap-gutter-sm p-gutter-sm rounded bg-surface-subtle border border-outline-subtle">
+              <input type="checkbox" onchange="updateMobChecklist()" class="mob-check mt-1 rounded border-outline text-primary">
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface">Check Aadhaar biometric lock/unlock status on myAadhaar.</span>
+            </label>
+            <label class="flex items-start gap-gutter-sm p-gutter-sm rounded bg-surface-subtle border border-outline-subtle">
+              <input type="checkbox" onchange="updateMobChecklist()" class="mob-check mt-1 rounded border-outline text-primary">
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface">Follow instructions on the official NSP grievance page.</span>
+            </label>
+          </div>
+
+          <!-- Warning -->
+          <div class="p-gutter-sm rounded bg-warning-container text-on-warning-container flex items-start gap-gutter-xs">
+            <span class="material-symbols-outlined text-[16px] mt-0.5 shrink-0" aria-hidden="true">warning</span>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm">Never share Aadhaar number, OTP, or password.</p>
+          </div>
+
+          <!-- Stacked Official Source Card -->
+          <div class="p-gutter-sm rounded border border-outline-subtle flex flex-col gap-1">
+            <p data-design-text-token="title-md" class="font-title text-title-md text-on-surface">NSP OTR &amp; Face Auth FAQ</p>
+            <p data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant">scholarships.gov.in · Checked 29 Nov 2026</p>
+            <a href="https://scholarships.gov.in" target="_blank" rel="noopener noreferrer" class="mt-1 inline-flex items-center gap-1 text-primary font-label text-label-lg">
+              <span>Open official source</span>
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">open_in_new</span>
+            </a>
+          </div>
+        </article>
+      </div>
+
+      <!-- TAB 2: CONVERSATION & FOLLOW-UP -->
+      <div id="tab-chat" class="hidden flex-col gap-gutter-md">
+        <div class="bg-surface border border-outline-subtle rounded-lg p-gutter-md flex flex-col gap-gutter-sm">
+          <div class="bg-secondary text-on-secondary rounded-lg p-gutter-sm">
+            <span class="font-label text-label-sm text-primary uppercase">Original Question</span>
+            <p class="font-body text-body-md mt-0.5">NSP mein face authentication error 904 aa raha hai. Kya karun?</p>
+          </div>
+          <div class="bg-surface-subtle border border-outline-subtle rounded-lg p-gutter-sm">
+            <span class="font-label text-label-sm text-on-surface-variant uppercase">PortalRescue AI</span>
+            <p class="font-body text-body-md mt-0.5">Mainne official NSP aur UIDAI AadhaarFaceRD guidelines check ki hain. Rescue Plan tab mein steps dekhein.</p>
+          </div>
+        </div>
+
+        <form onsubmit="event.preventDefault();" class="bg-surface border border-outline-subtle rounded-lg p-gutter-sm flex items-center gap-gutter-sm">
+          <input type="text" placeholder="Ask a follow-up question..." class="flex-1 rounded border border-outline bg-surface px-3 py-2 text-body-md">
+          <button type="submit" class="px-4 py-2 rounded bg-primary text-on-primary font-label text-label-lg">Send</button>
+        </form>
+      </div>
+
+    </main>
+  </div>
+
+  <script>
+    function switchMobileTab(tab, btn) {
+      document.querySelectorAll('.mob-tab').forEach(b => {
+        b.className = 'mob-tab flex-1 py-2 rounded bg-surface-subtle border border-outline-subtle text-on-surface-variant font-label text-label-md';
+      });
+      btn.className = 'mob-tab flex-1 py-2 rounded bg-primary text-on-primary font-label text-label-md';
+      if (tab === 'plan') {
+        document.getElementById('tab-plan').classList.remove('hidden');
+        document.getElementById('tab-plan').classList.add('flex');
+        document.getElementById('tab-chat').classList.add('hidden');
+        document.getElementById('tab-chat').classList.remove('flex');
+      } else {
+        document.getElementById('tab-chat').classList.remove('hidden');
+        document.getElementById('tab-chat').classList.add('flex');
+        document.getElementById('tab-plan').classList.add('hidden');
+        document.getElementById('tab-plan').classList.remove('flex');
+      }
+    }
+    function updateMobChecklist() {
+      const checks = document.querySelectorAll('.mob-check');
+      const done = Array.from(checks).filter(c => c.checked).length;
+      document.getElementById('mob-progress').textContent = `${done} / ${checks.length}`;
+    }
+  </script>
+
+
+</body></html>

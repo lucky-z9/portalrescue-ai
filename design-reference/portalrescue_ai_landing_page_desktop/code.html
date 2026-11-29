@@ -1,0 +1,1012 @@
+<!DOCTYPE html><html lang="en" class="scroll-smooth"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PortalRescue AI — Clear Guidance for Public-Service Portals</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#247B72',
+        'on-primary': '#FFFFFF',
+        'primary-hover': '#1D645D',
+        'primary-container': '#E6F3F1',
+        'on-primary-container': '#003732',
+        'secondary': '#EAF2FA',
+        'on-secondary': '#172B3A',
+        'surface': '#FFFFFF',
+        'on-surface': '#172B3A',
+        'surface-subtle': '#F6F8FA',
+        'on-surface-subtle': '#172B3A',
+        'surface-container': '#F1F5F9',
+        'on-surface-variant': '#475569',
+        'outline': '#CBD5E1',
+        'outline-subtle': '#E2E8F0',
+        'success': '#15803D',
+        'on-success': '#FFFFFF',
+        'success-container': '#ECFDF5',
+        'on-success-container': '#14532D',
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FFFBEB',
+        'on-warning-container': '#78350F',
+        'error': '#B91C1C',
+        'on-error': '#FFFFFF',
+        'error-container': '#FEF2F2',
+        'on-error-container': '#7F1D1D',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '10px',
+        'lg': '12px',
+        'xl': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '64px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['48px', { lineHeight: '56px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['24px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-sm': ['20px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['18px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['15px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-hi': ['15px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '220ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;family=Noto+Sans+Devanagari:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    .font-hi { font-family: 'Noto Sans Devanagari', 'Inter', sans-serif; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex flex-col bg-surface" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- SECTION 1: NAVIGATION BAR -->
+    <header class="sticky top-0 z-40 bg-surface border-b border-outline-subtle">
+      <div class="max-w-7xl mx-auto px-gutter-lg h-16 flex items-center justify-between gap-gutter-lg">
+        <!-- Brand -->
+        <a href="#home" class="flex items-center gap-gutter-sm shrink-0">
+          <svg width="32" height="32" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+            <rect width="32" height="32" rx="8" fill="#247B72"></rect>
+            <circle cx="16" cy="16" r="9" stroke="#FFFFFF" stroke-width="2"></circle>
+            <path d="M16 10L19 16L16 22L13 16L16 10Z" fill="#FFFFFF"></path>
+            <circle cx="16" cy="16" r="2" fill="#247B72"></circle>
+          </svg>
+          <span data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface">PortalRescue AI</span>
+        </a>
+
+        <!-- Desktop Nav Links -->
+        <nav aria-label="Primary Navigation" class="hidden md:flex items-center gap-gutter-xl">
+          <a href="#home" data-design-text-token="label-lg" class="font-label text-label-lg text-primary border-b-2 border-primary py-5">Home</a>
+          <a href="#services" data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface-variant hover:text-on-surface py-5 transition-colors duration-state-change">Services</a>
+          <a href="#how-it-works" data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface-variant hover:text-on-surface py-5 transition-colors duration-state-change">How It Works</a>
+          <a href="#portal-health" data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface-variant hover:text-on-surface py-5 transition-colors duration-state-change">Portal Health</a>
+          <a href="#about" data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface-variant hover:text-on-surface py-5 transition-colors duration-state-change">About</a>
+        </nav>
+
+        <!-- Right Controls -->
+        <div class="flex items-center gap-gutter-md shrink-0">
+          <div class="inline-flex items-center rounded border border-outline-subtle bg-surface-subtle p-0.5" role="group" aria-label="Language selector">
+            <button type="button" id="lang-en-btn" onclick="setSiteLanguage(&#39;en&#39;)" class="px-2.5 py-1 rounded-sm bg-surface text-on-surface shadow-sm font-label text-label-md transition-colors duration-state-change">
+              <span data-design-text-token="label-md">English</span>
+            </button>
+            <button type="button" id="lang-hi-btn" onclick="setSiteLanguage(&#39;hi&#39;)" class="px-2.5 py-1 rounded-sm text-on-surface-variant hover:text-on-surface font-hi text-label-md transition-colors duration-state-change">
+              <span data-design-text-token="label-md">हिंदी</span>
+            </button>
+          </div>
+
+          <a href="../workspace-desktop/WorkspaceDesktop.html" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="inline-flex items-center justify-center gap-gutter-sm px-5 py-2.5 rounded bg-primary text-on-primary hover:bg-primary-hover transition-colors duration-state-change">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Get Help</span>
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <main class="flex-1">
+
+      <!-- SECTION 2: HERO / MAIN SEARCH SECTION -->
+      <section id="home" class="bg-surface pt-16 pb-20 border-b border-outline-subtle">
+        <div class="max-w-4xl mx-auto px-gutter-lg text-center">
+          <div class="inline-flex items-center gap-gutter-sm px-3 py-1 rounded-full bg-secondary text-on-secondary mb-gutter-lg">
+            <span class="material-symbols-outlined text-[16px] text-primary" aria-hidden="true">translate</span>
+            <span data-design-text-token="label-md" class="font-label text-label-md">Supports Hindi, Hinglish &amp; English</span>
+          </div>
+
+          <h1 id="hero-heading" data-design-text-token="display-lg" class="font-display text-display-lg text-on-surface text-balance mb-gutter-md">
+            Government portals confusing you? Let’s make things easier.
+          </h1>
+          <p id="hero-sub" data-design-text-token="body-lg" class="font-body text-body-lg text-on-surface-variant text-pretty max-w-2xl mx-auto mb-gutter-xl">
+            Describe your problem in your own language. PortalRescue AI finds relevant official information and guides you towards the right next step.
+          </p>
+
+          <!-- Main Search Interface -->
+          <form onsubmit="handleHeroSubmit(event)" class="bg-surface border border-outline rounded-xl p-gutter-md shadow-sm text-left mb-gutter-lg">
+            <div class="flex flex-col gap-gutter-md">
+              <div class="flex items-start gap-gutter-sm">
+                <span class="material-symbols-outlined text-[22px] text-primary mt-2.5 ml-1" aria-hidden="true">search</span>
+                <textarea id="hero-query-input" rows="2" oninput="detectLanguage(this.value)" placeholder="Describe your problem... e.g. NSP face authentication error 904 aa raha hai." class="w-full border-0 bg-transparent p-2 text-body-lg text-on-surface placeholder:text-on-surface-variant focus:ring-0 resize-none"></textarea>
+              </div>
+
+              <div class="flex flex-wrap items-center justify-between gap-gutter-md pt-gutter-sm border-t border-outline-subtle">
+                <div class="flex flex-wrap items-center gap-gutter-md">
+                  <span id="detected-lang-pill" class="inline-flex items-center gap-gutter-xs px-2.5 py-1 rounded bg-surface-subtle border border-outline-subtle text-on-surface-variant">
+                    <span class="material-symbols-outlined text-[15px] text-primary" aria-hidden="true">language</span>
+                    <span data-design-text-token="label-md" class="font-label text-label-md" id="detected-lang-text">Auto-detect: English / Hinglish / हिंदी</span>
+                  </span>
+                  <span class="inline-flex items-center gap-gutter-xs text-on-surface-variant">
+                    <span class="material-symbols-outlined text-[16px] text-warning" aria-hidden="true">shield_lock</span>
+                    <span data-design-text-token="body-sm" class="font-body text-body-sm">Never share your Aadhaar number, OTP or password.</span>
+                  </span>
+                </div>
+
+                <div class="flex items-center gap-gutter-sm ml-auto">
+                  <button type="button" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" aria-label="Voice input coming soon" title="Voice input (planned)" class="inline-flex items-center justify-center w-10 h-10 rounded border border-outline-subtle bg-surface text-on-surface-variant hover:text-on-surface hover:bg-surface-subtle transition-colors duration-state-change">
+                    <span class="material-symbols-outlined text-[20px]">mic</span>
+                  </button>
+
+                  <button type="submit" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="inline-flex items-center justify-center gap-gutter-sm px-5 py-2.5 rounded bg-primary text-on-primary hover:bg-primary-hover transition-colors duration-state-change">
+                    <span data-design-text-token="label-lg" class="font-label text-label-lg">Find a Solution</span>
+                    <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </form>
+
+          <!-- Example Query Suggestions -->
+          <div class="flex flex-wrap items-center justify-center gap-gutter-sm">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant mr-1">Try asking:</span>
+            <button type="button" onclick="fillHeroQuery(&#39;NSP mein face authentication error 904 aa raha hai. Kya karun?&#39;)" class="px-3 py-1.5 rounded-full bg-surface-subtle border border-outline-subtle hover:border-primary text-on-surface font-body text-body-sm transition-colors duration-state-change">
+              NSP Aadhaar authentication error
+            </button>
+            <button type="button" onclick="fillHeroQuery(&#39;Driving licence renewal process online kya hai?&#39;)" class="px-3 py-1.5 rounded-full bg-surface-subtle border border-outline-subtle hover:border-primary text-on-surface font-body text-body-sm transition-colors duration-state-change">
+              Driving licence renewal process
+            </button>
+            <button type="button" onclick="fillHeroQuery(&#39;PM-KISAN e-KYC problem aa raha hai, kahan check karun?&#39;)" class="px-3 py-1.5 rounded-full bg-surface-subtle border border-outline-subtle hover:border-primary text-on-surface font-body text-body-sm transition-colors duration-state-change">
+              PM-KISAN e-KYC problem
+            </button>
+            <button type="button" onclick="fillHeroQuery(&#39;My scholarship application is verified but payment is still pending.&#39;)" class="px-3 py-1.5 rounded-full bg-surface-subtle border border-outline-subtle hover:border-primary text-on-surface font-body text-body-sm transition-colors duration-state-change">
+              Scholarship application issue
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 3: GUIDANCE PREVIEW -->
+      <section class="bg-surface-subtle py-section border-b border-outline-subtle">
+        <div class="max-w-7xl mx-auto px-gutter-lg">
+          <div class="flex flex-col md:flex-row md:items-end justify-between gap-gutter-md mb-gutter-xl">
+            <div>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-primary uppercase tracking-wider">Guidance Preview</span>
+              <h2 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface mt-1">
+                Structured, source-backed guidance—not guesswork
+              </h2>
+            </div>
+            <span data-component-id="badge-neutral" data-component-type="badge" data-component-variant="status" class="inline-flex items-center gap-gutter-xs px-3 py-1.5 rounded-full bg-secondary text-on-secondary self-start md:self-auto">
+              <span class="material-symbols-outlined text-[16px] text-primary" aria-hidden="true">info</span>
+              <span data-design-text-token="label-md" class="font-label text-label-md">Illustrative example — actual guidance requires live source verification.</span>
+            </span>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-start">
+            <!-- Left: User Question & Understanding -->
+            <div class="lg:col-span-5 flex flex-col gap-gutter-lg">
+              <article class="bg-surface border border-outline-subtle rounded-lg p-gutter-lg">
+                <div class="flex items-center justify-between gap-gutter-sm mb-gutter-sm">
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant uppercase">User Question</span>
+                  <span class="px-2 py-0.5 rounded bg-secondary text-on-secondary font-label text-label-sm">Detected: Hinglish</span>
+                </div>
+                <p data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface">
+                  “NSP mein face authentication error 904 aa raha hai. Kya karun?”
+                </p>
+              </article>
+
+              <article class="bg-surface border border-outline-subtle rounded-lg p-gutter-lg flex flex-col gap-gutter-md">
+                <div>
+                  <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface mb-1">Understanding the problem</h3>
+                  <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">
+                    Error 904 during National Scholarship Portal (NSP) OTR face authentication typically occurs when the AadhaarFaceRD service is outdated or Aadhaar biometrics are locked.
+                  </p>
+                </div>
+                <div class="pt-gutter-md border-t border-outline-subtle">
+                  <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface mb-1">What the official source says</h3>
+                  <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">
+                    NSP OTR guidelines advise using the latest AadhaarFaceRD app from Google Play Store and ensuring biometric lock is disabled in myAadhaar before capturing face auth.
+                  </p>
+                </div>
+                <div class="p-gutter-md rounded bg-warning-container text-on-warning-container flex items-start gap-gutter-sm">
+                  <span class="material-symbols-outlined text-[18px] mt-0.5 shrink-0" aria-hidden="true">warning</span>
+                  <p data-design-text-token="body-sm" class="font-body text-body-sm">
+                    <strong>Important warning:</strong> Never use third-party APKs for AadhaarFaceRD. Always verify lock status only on official UIDAI portals.
+                  </p>
+                </div>
+              </article>
+            </div>
+
+            <!-- Right: Recommended Steps + Official Source Reference Card -->
+            <div class="lg:col-span-7 flex flex-col gap-gutter-lg">
+              <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-surface border border-outline-subtle rounded-lg p-gutter-lg shadow-sm">
+                <div class="flex items-center justify-between gap-gutter-md pb-gutter-md border-b border-outline-subtle mb-gutter-md">
+                  <h3 data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface">Recommended next steps</h3>
+                  <span data-component-id="badge-success" data-component-type="badge" data-component-variant="success" class="inline-flex items-center gap-gutter-xs px-2.5 py-1 rounded-full bg-success-container text-on-success-container">
+                    <span class="material-symbols-outlined text-[14px]" aria-hidden="true">verified</span>
+                    <span data-design-text-token="label-sm" class="font-label text-label-sm">SUPPORTED</span>
+                  </span>
+                </div>
+
+                <ol class="flex flex-col gap-gutter-md">
+                  <li class="flex items-start gap-gutter-md p-gutter-md rounded bg-surface-subtle border border-outline-subtle">
+                    <span class="w-7 h-7 rounded-full bg-primary text-on-primary font-label text-label-lg inline-flex items-center justify-center shrink-0">1</span>
+                    <div>
+                      <p data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Update the AadhaarFaceRD application</p>
+                      <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant mt-0.5">Install the latest version of AadhaarFaceRD (by UIDAI) alongside the NSP OTR app before retrying.</p>
+                    </div>
+                  </li>
+                  <li class="flex items-start gap-gutter-md p-gutter-md rounded bg-surface-subtle border border-outline-subtle">
+                    <span class="w-7 h-7 rounded-full bg-primary text-on-primary font-label text-label-lg inline-flex items-center justify-center shrink-0">2</span>
+                    <div>
+                      <p data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Check Aadhaar biometric lock/unlock status</p>
+                      <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant mt-0.5">Sign in to myAadhaar and temporarily unlock biometrics if locked, then retry NSP face authentication.</p>
+                    </div>
+                  </li>
+                  <li class="flex items-start gap-gutter-md p-gutter-md rounded bg-surface-subtle border border-outline-subtle">
+                    <span class="w-7 h-7 rounded-full bg-primary text-on-primary font-label text-label-lg inline-flex items-center justify-center shrink-0">3</span>
+                    <div>
+                      <p data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Follow the instructions on the official NSP grievance page</p>
+                      <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant mt-0.5">If error 904 persists after unlocking biometrics, log a ticket with your OTR reference on NSP.</p>
+                    </div>
+                  </li>
+                </ol>
+              </article>
+
+              <!-- Official Source Reference Card -->
+              <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="bg-surface border border-outline-subtle rounded-lg p-gutter-lg flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-md">
+                <div class="flex flex-col gap-1">
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-primary uppercase">Official Source Reference</span>
+                  <h4 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">NSP One Time Registration (OTR) &amp; Grievance Portal</h4>
+                  <div class="flex flex-wrap items-center gap-gutter-md text-on-surface-variant">
+                    <span data-design-text-token="mono-sm" class="font-mono text-mono-sm">scholarships.gov.in</span>
+                    <span data-design-text-token="body-sm" class="font-body text-body-sm">Available update date: Illustrative sample</span>
+                  </div>
+                </div>
+                <a href="../workspace-desktop/WorkspaceDesktop.html" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" class="inline-flex items-center justify-center gap-gutter-sm px-4 py-2.5 rounded bg-secondary text-on-secondary hover:bg-surface-container shrink-0 transition-colors duration-state-change">
+                  <span class="material-symbols-outlined text-[18px]" aria-hidden="true">open_in_new</span>
+                  <span data-design-text-token="label-lg" class="font-label text-label-lg">View official source</span>
+                </a>
+              </article>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 4: SERVICE DISCOVERY -->
+      <section id="services" class="bg-surface py-section border-b border-outline-subtle">
+        <div class="max-w-7xl mx-auto px-gutter-lg">
+          <div class="max-w-2xl mb-gutter-xl">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-primary uppercase tracking-wider">Service Discovery</span>
+            <h2 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface mt-1 mb-gutter-sm">
+              What do you need help with?
+            </h2>
+            <p data-design-text-token="body-lg" class="font-body text-body-lg text-on-surface-variant">
+              Explore common public services and get guidance for the problem you&#39;re facing.
+            </p>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-gutter-lg items-stretch">
+            <!-- 1. Aadhaar Services -->
+            <div onclick="startServiceQuery(&#39;Aadhaar authentication or biometric lock issue&#39;)" role="button" tabindex="0" data-component-id="card-interactive-2" data-component-type="card" data-component-variant="interactive" class="h-full bg-surface border border-outline-subtle rounded-lg p-gutter-lg hover:border-primary hover:shadow-sm transition-colors duration-state-change cursor-pointer flex flex-col justify-between gap-gutter-md">
+              <div>
+                <div class="w-10 h-10 rounded bg-secondary text-primary inline-flex items-center justify-center mb-gutter-md">
+                  <span class="material-symbols-outlined text-[22px]">fingerprint</span>
+                </div>
+                <h3 data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface mb-gutter-xs">Aadhaar Services</h3>
+                <ul class="text-body-sm text-on-surface-variant flex flex-col gap-1">
+                  <li>• Aadhaar authentication</li>
+                  <li>• Biometric issues</li>
+                  <li>• Aadhaar updates</li>
+                </ul>
+              </div>
+              <span class="inline-flex items-center gap-gutter-xs text-primary font-label text-label-lg">
+                <span data-design-text-token="label-lg">Explore Service</span>
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_forward</span>
+              </span>
+            </div>
+
+            <!-- 2. PAN Card Services -->
+            <div onclick="startServiceQuery(&#39;PAN card correction and status guidance&#39;)" role="button" tabindex="0" data-component-id="card-interactive-2" data-component-type="card" data-component-variant="interactive" class="h-full bg-surface border border-outline-subtle rounded-lg p-gutter-lg hover:border-primary hover:shadow-sm transition-colors duration-state-change cursor-pointer flex flex-col justify-between gap-gutter-md">
+              <div>
+                <div class="w-10 h-10 rounded bg-secondary text-primary inline-flex items-center justify-center mb-gutter-md">
+                  <span class="material-symbols-outlined text-[22px]">badge</span>
+                </div>
+                <h3 data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface mb-gutter-xs">PAN Card Services</h3>
+                <ul class="text-body-sm text-on-surface-variant flex flex-col gap-1">
+                  <li>• PAN correction</li>
+                  <li>• Application guidance</li>
+                  <li>• Status-related help routes</li>
+                </ul>
+              </div>
+              <span class="inline-flex items-center gap-gutter-xs text-primary font-label text-label-lg">
+                <span data-design-text-token="label-lg">Explore Service</span>
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_forward</span>
+              </span>
+            </div>
+
+            <!-- 3. Scholarship Services -->
+            <div onclick="startServiceQuery(&#39;NSP scholarship OTR and face authentication problem&#39;)" role="button" tabindex="0" data-component-id="card-interactive-2" data-component-type="card" data-component-variant="interactive" class="h-full bg-surface border border-outline-subtle rounded-lg p-gutter-lg hover:border-primary hover:shadow-sm transition-colors duration-state-change cursor-pointer flex flex-col justify-between gap-gutter-md">
+              <div>
+                <div class="w-10 h-10 rounded bg-secondary text-primary inline-flex items-center justify-center mb-gutter-md">
+                  <span class="material-symbols-outlined text-[22px]">school</span>
+                </div>
+                <h3 data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface mb-gutter-xs">Scholarship Services</h3>
+                <ul class="text-body-sm text-on-surface-variant flex flex-col gap-1">
+                  <li>• NSP registration &amp; OTR problems</li>
+                  <li>• Face authentication</li>
+                  <li>• Application instructions</li>
+                </ul>
+              </div>
+              <span class="inline-flex items-center gap-gutter-xs text-primary font-label text-label-lg">
+                <span data-design-text-token="label-lg">Explore Service</span>
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_forward</span>
+              </span>
+            </div>
+
+            <!-- 4. Government Exams -->
+            <div onclick="startServiceQuery(&#39;Government exam registration and document instructions&#39;)" role="button" tabindex="0" data-component-id="card-interactive-2" data-component-type="card" data-component-variant="interactive" class="h-full bg-surface border border-outline-subtle rounded-lg p-gutter-lg hover:border-primary hover:shadow-sm transition-colors duration-state-change cursor-pointer flex flex-col justify-between gap-gutter-md">
+              <div>
+                <div class="w-10 h-10 rounded bg-secondary text-primary inline-flex items-center justify-center mb-gutter-md">
+                  <span class="material-symbols-outlined text-[22px]">assignment</span>
+                </div>
+                <h3 data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface mb-gutter-xs">Government Exams</h3>
+                <ul class="text-body-sm text-on-surface-variant flex flex-col gap-1">
+                  <li>• Registration problems</li>
+                  <li>• Document instructions</li>
+                  <li>• Application guidance</li>
+                </ul>
+              </div>
+              <span class="inline-flex items-center gap-gutter-xs text-primary font-label text-label-lg">
+                <span data-design-text-token="label-lg">Explore Service</span>
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_forward</span>
+              </span>
+            </div>
+
+            <!-- 5. Farmer Schemes -->
+            <div onclick="startServiceQuery(&#39;PM-KISAN e-KYC and farmer scheme helpdesk&#39;)" role="button" tabindex="0" data-component-id="card-interactive-2" data-component-type="card" data-component-variant="interactive" class="h-full bg-surface border border-outline-subtle rounded-lg p-gutter-lg hover:border-primary hover:shadow-sm transition-colors duration-state-change cursor-pointer flex flex-col justify-between gap-gutter-md">
+              <div>
+                <div class="w-10 h-10 rounded bg-secondary text-primary inline-flex items-center justify-center mb-gutter-md">
+                  <span class="material-symbols-outlined text-[22px]">agriculture</span>
+                </div>
+                <h3 data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface mb-gutter-xs">Farmer Schemes</h3>
+                <ul class="text-body-sm text-on-surface-variant flex flex-col gap-1">
+                  <li>• PM-KISAN e-KYC</li>
+                  <li>• Public helpdesk routes</li>
+                  <li>• Scheme instructions</li>
+                </ul>
+              </div>
+              <span class="inline-flex items-center gap-gutter-xs text-primary font-label text-label-lg">
+                <span data-design-text-token="label-lg">Explore Service</span>
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_forward</span>
+              </span>
+            </div>
+
+            <!-- 6. Payments & Benefits -->
+            <div onclick="startServiceQuery(&#39;Delayed DBT payment and pension grievance route&#39;)" role="button" tabindex="0" data-component-id="card-interactive-2" data-component-type="card" data-component-variant="interactive" class="h-full bg-surface border border-outline-subtle rounded-lg p-gutter-lg hover:border-primary hover:shadow-sm transition-colors duration-state-change cursor-pointer flex flex-col justify-between gap-gutter-md">
+              <div>
+                <div class="w-10 h-10 rounded bg-secondary text-primary inline-flex items-center justify-center mb-gutter-md">
+                  <span class="material-symbols-outlined text-[22px]">account_balance_wallet</span>
+                </div>
+                <h3 data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface mb-gutter-xs">Payments &amp; Benefits</h3>
+                <ul class="text-body-sm text-on-surface-variant flex flex-col gap-1">
+                  <li>• Payment guidance</li>
+                  <li>• Pension instructions</li>
+                  <li>• Relevant grievance routes</li>
+                </ul>
+              </div>
+              <span class="inline-flex items-center gap-gutter-xs text-primary font-label text-label-lg">
+                <span data-design-text-token="label-lg">Explore Service</span>
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_forward</span>
+              </span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 5: HOW IT WORKS -->
+      <section id="how-it-works" class="bg-surface-subtle py-section border-b border-outline-subtle">
+        <div class="max-w-7xl mx-auto px-gutter-lg">
+          <div class="max-w-2xl mb-gutter-xl">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-primary uppercase tracking-wider">How It Works</span>
+            <h2 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface mt-1">
+              From confusion to clarity in three simple steps.
+            </h2>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-gutter-lg items-stretch">
+            <div class="bg-surface border border-outline-subtle rounded-lg p-gutter-lg flex flex-col gap-gutter-md">
+              <div class="flex items-center justify-between">
+                <span class="w-10 h-10 rounded bg-primary-container text-on-primary-container inline-flex items-center justify-center">
+                  <span class="material-symbols-outlined text-[22px]">chat_bubble_outline</span>
+                </span>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant">STEP 01</span>
+              </div>
+              <h3 data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface">Describe Your Problem</h3>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">
+                Explain your issue in Hindi, Hinglish, or English—no technical terms or form numbers required.
+              </p>
+            </div>
+
+            <div class="bg-surface border border-outline-subtle rounded-lg p-gutter-lg flex flex-col gap-gutter-md">
+              <div class="flex items-center justify-between">
+                <span class="w-10 h-10 rounded bg-primary-container text-on-primary-container inline-flex items-center justify-center">
+                  <span class="material-symbols-outlined text-[22px]">fact_check</span>
+                </span>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant">STEP 02</span>
+              </div>
+              <h3 data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface">AI Finds and Checks Information</h3>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">
+                Gemini understands the request, Scrapingdog discovers relevant public webpages, and our verification layer checks source relevance and dates.
+              </p>
+            </div>
+
+            <div class="bg-surface border border-outline-subtle rounded-lg p-gutter-lg flex flex-col gap-gutter-md">
+              <div class="flex items-center justify-between">
+                <span class="w-10 h-10 rounded bg-primary-container text-on-primary-container inline-flex items-center justify-center">
+                  <span class="material-symbols-outlined text-[22px]">checklist</span>
+                </span>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant">STEP 03</span>
+              </div>
+              <h3 data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface">Get Your Rescue Plan</h3>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">
+                Receive understandable instructions in your language, an interactive checklist, and clickable official source links.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 6: PORTAL HEALTH MONITOR -->
+      <section id="portal-health" class="bg-surface py-section border-b border-outline-subtle">
+        <div class="max-w-7xl mx-auto px-gutter-lg">
+          <div class="flex flex-col md:flex-row md:items-end justify-between gap-gutter-md mb-gutter-xl">
+            <div class="max-w-2xl">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-primary uppercase tracking-wider">Portal Health Monitor</span>
+              <h2 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface mt-1 mb-gutter-sm">
+                Government Portal Health Monitor
+              </h2>
+              <p data-design-text-token="body-lg" class="font-body text-body-lg text-on-surface-variant">
+                Check the latest recorded accessibility information for selected public-service websites.
+              </p>
+            </div>
+            <button type="button" onclick="toggleAllPortals()" id="view-all-portals-btn" class="inline-flex items-center gap-gutter-sm px-4 py-2 rounded border border-outline bg-surface hover:bg-surface-subtle text-on-surface font-label text-label-lg self-start md:self-auto transition-colors duration-state-change">
+              <span data-design-text-token="label-lg">View All Portals</span>
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">expand_more</span>
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-gutter-lg items-stretch mb-gutter-lg">
+            <!-- UIDAI -->
+            <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="h-full bg-surface border border-outline-subtle rounded-lg p-gutter-lg flex flex-col justify-between gap-gutter-md">
+              <div>
+                <div class="flex items-center justify-between gap-gutter-sm mb-gutter-sm">
+                  <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-success-container text-on-success-container font-label text-label-sm">
+                    <span class="material-symbols-outlined text-[14px]" aria-hidden="true">check_circle</span>
+                    Reachable
+                  </span>
+                </div>
+                <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">UIDAI</h3>
+                <p data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant mt-0.5">uidai.gov.in</p>
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant mt-gutter-md">Last checked: Sample record (not live)</p>
+              </div>
+              <a href="https://uidai.gov.in" target="_blank" rel="noopener noreferrer" class="pt-gutter-sm border-t border-outline-subtle inline-flex items-center justify-between text-primary hover:text-primary-hover font-label text-label-lg">
+                <span>Visit Official Website</span>
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_outward</span>
+              </a>
+            </article>
+
+            <!-- Income Tax Portal -->
+            <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="h-full bg-surface border border-outline-subtle rounded-lg p-gutter-lg flex flex-col justify-between gap-gutter-md">
+              <div>
+                <div class="flex items-center justify-between gap-gutter-sm mb-gutter-sm">
+                  <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-warning-container text-on-warning-container font-label text-label-sm">
+                    <span class="material-symbols-outlined text-[14px]" aria-hidden="true">help</span>
+                    Unable to Verify
+                  </span>
+                </div>
+                <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Income Tax Portal</h3>
+                <p data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant mt-0.5">incometax.gov.in</p>
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant mt-gutter-md">Last checked: Sample record (not live)</p>
+              </div>
+              <a href="https://www.incometax.gov.in" target="_blank" rel="noopener noreferrer" class="pt-gutter-sm border-t border-outline-subtle inline-flex items-center justify-between text-primary hover:text-primary-hover font-label text-label-lg">
+                <span>Visit Official Website</span>
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_outward</span>
+              </a>
+            </article>
+
+            <!-- National Scholarship Portal -->
+            <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="h-full bg-surface border border-outline-subtle rounded-lg p-gutter-lg flex flex-col justify-between gap-gutter-md">
+              <div>
+                <div class="flex items-center justify-between gap-gutter-sm mb-gutter-sm">
+                  <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-error-container text-on-error-container font-label text-label-sm">
+                    <span class="material-symbols-outlined text-[14px]" aria-hidden="true">cancel</span>
+                    Unreachable
+                  </span>
+                </div>
+                <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">National Scholarship Portal</h3>
+                <p data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant mt-0.5">scholarships.gov.in</p>
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant mt-gutter-md">Last checked: Sample record (not live)</p>
+              </div>
+              <a href="https://scholarships.gov.in" target="_blank" rel="noopener noreferrer" class="pt-gutter-sm border-t border-outline-subtle inline-flex items-center justify-between text-primary hover:text-primary-hover font-label text-label-lg">
+                <span>Visit Official Website</span>
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_outward</span>
+              </a>
+            </article>
+
+            <!-- UMANG -->
+            <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="h-full bg-surface border border-outline-subtle rounded-lg p-gutter-lg flex flex-col justify-between gap-gutter-md">
+              <div>
+                <div class="flex items-center justify-between gap-gutter-sm mb-gutter-sm">
+                  <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-surface-container text-on-surface-variant font-label text-label-sm">
+                    <span class="material-symbols-outlined text-[14px]" aria-hidden="true">schedule</span>
+                    Not Checked
+                  </span>
+                </div>
+                <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">UMANG</h3>
+                <p data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant mt-0.5">web.umang.gov.in</p>
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant mt-gutter-md">Last checked: Not checked yet</p>
+              </div>
+              <a href="https://web.umang.gov.in" target="_blank" rel="noopener noreferrer" class="pt-gutter-sm border-t border-outline-subtle inline-flex items-center justify-between text-primary hover:text-primary-hover font-label text-label-lg">
+                <span>Visit Official Website</span>
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_outward</span>
+              </a>
+            </article>
+          </div>
+
+          <div class="p-gutter-md rounded-lg bg-surface-subtle border border-outline-subtle flex items-start gap-gutter-sm">
+            <span class="material-symbols-outlined text-[18px] text-on-surface-variant mt-0.5 shrink-0" aria-hidden="true">info</span>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">
+              <strong>Accessibility note:</strong> This monitor checks basic website HTTP reachability only—a reachable homepage does not guarantee that every individual login, e-KYC, or payment service on a portal is functioning. Statuses shown above are illustrative samples until live backend checks are connected.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 7: SERVICE DISRUPTION INTELLIGENCE -->
+      <section class="bg-surface-subtle py-section border-b border-outline-subtle">
+        <div class="max-w-7xl mx-auto px-gutter-lg">
+          <div class="flex flex-col md:flex-row md:items-end justify-between gap-gutter-md mb-gutter-lg">
+            <div class="max-w-2xl">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-primary uppercase tracking-wider">Service Disruption Intelligence</span>
+              <h2 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface mt-1 mb-gutter-sm">
+                Stay informed about public-service updates.
+              </h2>
+              <p data-design-text-token="body-lg" class="font-body text-body-lg text-on-surface-variant">
+                Explore relevant updates, reported issues and official announcements affecting public services.
+              </p>
+            </div>
+            <button type="button" class="inline-flex items-center gap-gutter-sm px-4 py-2 rounded border border-outline bg-surface hover:bg-surface-container text-on-surface font-label text-label-lg self-start md:self-auto transition-colors duration-state-change">
+              <span data-design-text-token="label-lg">View All Updates</span>
+            </button>
+          </div>
+
+          <!-- Category Filter Tabs -->
+          <div class="flex flex-wrap items-center gap-gutter-sm mb-gutter-lg" role="tablist" aria-label="Disruption categories">
+            <button type="button" onclick="filterDisruptions(&#39;all&#39;, this)" class="disruption-tab px-3.5 py-1.5 rounded-full bg-primary text-on-primary font-label text-label-md">All</button>
+            <button type="button" onclick="filterDisruptions(&#39;scholarship&#39;, this)" class="disruption-tab px-3.5 py-1.5 rounded-full bg-surface border border-outline-subtle text-on-surface-variant hover:text-on-surface font-label text-label-md">Scholarship Updates</button>
+            <button type="button" onclick="filterDisruptions(&#39;payments&#39;, this)" class="disruption-tab px-3.5 py-1.5 rounded-full bg-surface border border-outline-subtle text-on-surface-variant hover:text-on-surface font-label text-label-md">Payment Issues</button>
+            <button type="button" onclick="filterDisruptions(&#39;access&#39;, this)" class="disruption-tab px-3.5 py-1.5 rounded-full bg-surface border border-outline-subtle text-on-surface-variant hover:text-on-surface font-label text-label-md">Portal Access Problems</button>
+            <button type="button" onclick="filterDisruptions(&#39;farmer&#39;, this)" class="disruption-tab px-3.5 py-1.5 rounded-full bg-surface border border-outline-subtle text-on-surface-variant hover:text-on-surface font-label text-label-md">Farmer Scheme Updates</button>
+            <button type="button" onclick="filterDisruptions(&#39;announcements&#39;, this)" class="disruption-tab px-3.5 py-1.5 rounded-full bg-surface border border-outline-subtle text-on-surface-variant hover:text-on-surface font-label text-label-md">Government Announcements</button>
+          </div>
+
+          <!-- Feed Cards -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-gutter-lg items-stretch mb-gutter-md">
+            <article data-cat="scholarship" class="disruption-card bg-surface border border-outline-subtle rounded-lg p-gutter-lg flex flex-col justify-between gap-gutter-md">
+              <div>
+                <div class="flex flex-wrap items-center justify-between gap-gutter-sm mb-gutter-sm">
+                  <span class="px-2.5 py-0.5 rounded bg-secondary text-on-secondary font-label text-label-sm">ILLUSTRATIVE SAMPLE · OFFICIAL NOTICE</span>
+                  <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant">No live date</span>
+                </div>
+                <h3 data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface mb-1">Example: Scholarship OTR face authentication guidance</h3>
+                <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">
+                  Illustrative scenario showing how official notices regarding mobile app updates and Aadhaar biometric unlock steps are summarized once live search is connected.
+                </p>
+              </div>
+              <div class="pt-gutter-sm border-t border-outline-subtle flex flex-wrap items-center justify-between gap-gutter-sm">
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">National Scholarship Portal · Sample Source</span>
+                <a href="../workspace-desktop/WorkspaceDesktop.html" class="inline-flex items-center gap-1 text-primary hover:text-primary-hover font-label text-label-lg">
+                  <span>Read Original Source</span>
+                  <span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_outward</span>
+                </a>
+              </div>
+            </article>
+
+            <article data-cat="payments" class="disruption-card bg-surface border border-outline-subtle rounded-lg p-gutter-lg flex flex-col justify-between gap-gutter-md">
+              <div>
+                <div class="flex flex-wrap items-center justify-between gap-gutter-sm mb-gutter-sm">
+                  <span class="px-2.5 py-0.5 rounded bg-secondary text-on-secondary font-label text-label-sm">ILLUSTRATIVE SAMPLE · NEWS REPORT</span>
+                  <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant">No live date</span>
+                </div>
+                <h3 data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface mb-1">Example: DBT bank seeding &amp; payment delay checklist</h3>
+                <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">
+                  Illustrative scenario demonstrating how reported payment settlement delays and NPCI Aadhaar mapper checks appear with verified publication dates.
+                </p>
+              </div>
+              <div class="pt-gutter-sm border-t border-outline-subtle flex flex-wrap items-center justify-between gap-gutter-sm">
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">PFMS / DBT Portal · Sample Source</span>
+                <a href="../workspace-desktop/WorkspaceDesktop.html" class="inline-flex items-center gap-1 text-primary hover:text-primary-hover font-label text-label-lg">
+                  <span>Read Original Source</span>
+                  <span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_outward</span>
+                </a>
+              </div>
+            </article>
+
+            <article data-cat="access" class="disruption-card bg-surface border border-outline-subtle rounded-lg p-gutter-lg flex flex-col justify-between gap-gutter-md">
+              <div>
+                <div class="flex flex-wrap items-center justify-between gap-gutter-sm mb-gutter-sm">
+                  <span class="px-2.5 py-0.5 rounded bg-secondary text-on-secondary font-label text-label-sm">ILLUSTRATIVE SAMPLE · OTHER PUBLIC SOURCE</span>
+                  <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant">No live date</span>
+                </div>
+                <h3 data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface mb-1">Example: Scheduled portal maintenance window</h3>
+                <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">
+                  Illustrative scenario for login session timeouts or scheduled weekend maintenance windows retrieved from public announcements.
+                </p>
+              </div>
+              <div class="pt-gutter-sm border-t border-outline-subtle flex flex-wrap items-center justify-between gap-gutter-sm">
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Citizen Portal · Sample Source</span>
+                <a href="../workspace-desktop/WorkspaceDesktop.html" class="inline-flex items-center gap-1 text-primary hover:text-primary-hover font-label text-label-lg">
+                  <span>Read Original Source</span>
+                  <span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_outward</span>
+                </a>
+              </div>
+            </article>
+
+            <article data-cat="farmer" class="disruption-card bg-surface border border-outline-subtle rounded-lg p-gutter-lg flex flex-col justify-between gap-gutter-md">
+              <div>
+                <div class="flex flex-wrap items-center justify-between gap-gutter-sm mb-gutter-sm">
+                  <span class="px-2.5 py-0.5 rounded bg-secondary text-on-secondary font-label text-label-sm">ILLUSTRATIVE SAMPLE · OFFICIAL NOTICE</span>
+                  <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant">No live date</span>
+                </div>
+                <h3 data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface mb-1">Example: Farmer scheme e-KYC &amp; land seeding update</h3>
+                <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">
+                  Illustrative scenario showing how PM-KISAN OTP e-KYC and CSC biometric verification notices are indexed for farmers.
+                </p>
+              </div>
+              <div class="pt-gutter-sm border-t border-outline-subtle flex flex-wrap items-center justify-between gap-gutter-sm">
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">PM-KISAN Portal · Sample Source</span>
+                <a href="../workspace-desktop/WorkspaceDesktop.html" class="inline-flex items-center gap-1 text-primary hover:text-primary-hover font-label text-label-lg">
+                  <span>Read Original Source</span>
+                  <span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_outward</span>
+                </a>
+              </div>
+            </article>
+          </div>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">
+            Note: Cards above are clearly labelled illustrative sample entries. Live incident headlines, dates, and URLs are populated only via Scrapingdog Search &amp; News verification.
+          </p>
+        </div>
+      </section>
+
+      <!-- SECTION 8: EXPLORE SERVICES -->
+      <section class="bg-surface py-section border-b border-outline-subtle">
+        <div class="max-w-7xl mx-auto px-gutter-lg">
+          <div class="max-w-2xl mb-gutter-xl">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-primary uppercase tracking-wider">Explore Services</span>
+            <h2 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface mt-1">
+              Explore public services in one place.
+            </h2>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-gutter-lg items-stretch">
+            <div class="bg-surface-subtle border border-outline-subtle rounded-lg p-gutter-xl flex flex-col justify-between gap-gutter-md">
+              <div>
+                <div class="w-11 h-11 rounded bg-surface border border-outline-subtle text-primary inline-flex items-center justify-center mb-gutter-md">
+                  <span class="material-symbols-outlined text-[24px]">volunteer_activism</span>
+                </div>
+                <h3 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-on-surface mb-gutter-xs">Welfare &amp; Benefits</h3>
+                <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant mb-gutter-md">
+                  Guidance for central and state welfare schemes, eligibility checks, and ration or housing portals.
+                </p>
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface">
+                  <strong>Related:</strong> Ration Card · Ayushman Bharat · Social Welfare
+                </p>
+              </div>
+              <a href="../workspace-desktop/WorkspaceDesktop.html" class="inline-flex items-center gap-gutter-sm px-4 py-2 rounded bg-surface border border-outline hover:border-primary text-on-surface font-label text-label-lg self-start transition-colors duration-state-change">
+                <span>Explore</span>
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span>
+              </a>
+            </div>
+
+            <div class="bg-surface-subtle border border-outline-subtle rounded-lg p-gutter-xl flex flex-col justify-between gap-gutter-md">
+              <div>
+                <div class="w-11 h-11 rounded bg-surface border border-outline-subtle text-primary inline-flex items-center justify-center mb-gutter-md">
+                  <span class="material-symbols-outlined text-[24px]">payments</span>
+                </div>
+                <h3 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-on-surface mb-gutter-xs">Payments &amp; Pensions</h3>
+                <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant mb-gutter-md">
+                  Make sense of delayed Direct Benefit Transfers (DBT), EPFO claims, and pension verification steps.
+                </p>
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface">
+                  <strong>Related:</strong> PFMS Status · EPFO · Old-Age &amp; Widow Pension
+                </p>
+              </div>
+              <a href="../workspace-desktop/WorkspaceDesktop.html" class="inline-flex items-center gap-gutter-sm px-4 py-2 rounded bg-surface border border-outline hover:border-primary text-on-surface font-label text-label-lg self-start transition-colors duration-state-change">
+                <span>Explore</span>
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span>
+              </a>
+            </div>
+
+            <div class="bg-surface-subtle border border-outline-subtle rounded-lg p-gutter-xl flex flex-col justify-between gap-gutter-md">
+              <div>
+                <div class="w-11 h-11 rounded bg-surface border border-outline-subtle text-primary inline-flex items-center justify-center mb-gutter-md">
+                  <span class="material-symbols-outlined text-[24px]">menu_book</span>
+                </div>
+                <h3 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-on-surface mb-gutter-xs">Education &amp; Examinations</h3>
+                <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant mb-gutter-md">
+                  Navigate scholarship portals, OTR registrations, admit card issues, and certificate verifications.
+                </p>
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface">
+                  <strong>Related:</strong> NSP Scholarship · SSC / UPSC · DigiLocker
+                </p>
+              </div>
+              <a href="../workspace-desktop/WorkspaceDesktop.html" class="inline-flex items-center gap-gutter-sm px-4 py-2 rounded bg-surface border border-outline hover:border-primary text-on-surface font-label text-label-lg self-start transition-colors duration-state-change">
+                <span>Explore</span>
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span>
+              </a>
+            </div>
+
+            <div class="bg-surface-subtle border border-outline-subtle rounded-lg p-gutter-xl flex flex-col justify-between gap-gutter-md">
+              <div>
+                <div class="w-11 h-11 rounded bg-surface border border-outline-subtle text-primary inline-flex items-center justify-center mb-gutter-md">
+                  <span class="material-symbols-outlined text-[24px]">eco</span>
+                </div>
+                <h3 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-on-surface mb-gutter-xs">Agriculture &amp; Farmer Schemes</h3>
+                <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant mb-gutter-md">
+                  Step-by-step help for farmer registration, e-KYC, land record linking, and subsidy tracking.
+                </p>
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface">
+                  <strong>Related:</strong> PM-KISAN · Fasal Bima Yojana · Soil Health Card
+                </p>
+              </div>
+              <a href="../workspace-desktop/WorkspaceDesktop.html" class="inline-flex items-center gap-gutter-sm px-4 py-2 rounded bg-surface border border-outline hover:border-primary text-on-surface font-label text-label-lg self-start transition-colors duration-state-change">
+                <span>Explore</span>
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span>
+              </a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 9: ABOUT PORTALRESCUE AI -->
+      <section id="about" class="bg-surface-subtle py-section border-b border-outline-subtle">
+        <div class="max-w-7xl mx-auto px-gutter-lg">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-start">
+            <div class="lg:col-span-5">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-primary uppercase tracking-wider">About PortalRescue AI</span>
+              <h2 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface mt-1 mb-gutter-md">
+                Making public-service information easier to understand.
+              </h2>
+              <p data-design-text-token="body-lg" class="font-body text-body-lg text-on-surface-variant mb-gutter-lg">
+                PortalRescue AI helps users navigate complex public-service information by connecting their questions with relevant public sources and presenting understandable next steps.
+              </p>
+              <div class="p-gutter-md rounded-lg bg-secondary text-on-secondary flex items-start gap-gutter-sm">
+                <span class="material-symbols-outlined text-[20px] text-primary mt-0.5 shrink-0" aria-hidden="true">verified_user</span>
+                <p data-design-text-token="body-sm" class="font-body text-body-sm">
+                  <strong>Independence statement:</strong> PortalRescue AI is an independent assistance platform and is not affiliated with or operated by any government department.
+                </p>
+              </div>
+            </div>
+
+            <div class="lg:col-span-7 grid grid-cols-1 sm:grid-cols-3 gap-gutter-md">
+              <div class="bg-surface border border-outline-subtle rounded-lg p-gutter-lg">
+                <span class="material-symbols-outlined text-[24px] text-primary mb-gutter-sm" aria-hidden="true">record_voice_over</span>
+                <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface mb-1">Understandable</h3>
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">
+                  Information explained in familiar language—Hindi, Hinglish, or English—without bureaucratic jargon.
+                </p>
+              </div>
+              <div class="bg-surface border border-outline-subtle rounded-lg p-gutter-lg">
+                <span class="material-symbols-outlined text-[24px] text-primary mb-gutter-sm" aria-hidden="true">link</span>
+                <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface mb-1">Evidence-based</h3>
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">
+                  Every instruction is connected to retrieved public source references and verification timestamps.
+                </p>
+              </div>
+              <div class="bg-surface border border-outline-subtle rounded-lg p-gutter-lg">
+                <span class="material-symbols-outlined text-[24px] text-primary mb-gutter-sm" aria-hidden="true">visibility</span>
+                <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface mb-1">Transparent</h3>
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">
+                  Missing, outdated, or conflicting information is clearly communicated rather than hidden behind guesses.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- SECTION 10: FOOTER -->
+    <footer class="bg-surface border-t border-outline-subtle py-12">
+      <div class="max-w-7xl mx-auto px-gutter-lg">
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-gutter-xl pb-10 border-b border-outline-subtle">
+          <div class="md:col-span-1">
+            <div class="flex items-center gap-gutter-sm mb-gutter-sm">
+              <svg width="28" height="28" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+                <rect width="32" height="32" rx="8" fill="#247B72"></rect>
+                <circle cx="16" cy="16" r="9" stroke="#FFFFFF" stroke-width="2"></circle>
+                <path d="M16 10L19 16L16 22L13 16L16 10Z" fill="#FFFFFF"></path>
+                <circle cx="16" cy="16" r="2" fill="#247B72"></circle>
+              </svg>
+              <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface">PortalRescue AI</span>
+            </div>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">
+              An independent public-service assistance platform helping citizens understand portal steps in Hindi, Hinglish, and English.
+            </p>
+          </div>
+
+          <div>
+            <h4 data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface uppercase mb-gutter-md">Navigation</h4>
+            <ul class="flex flex-col gap-gutter-sm text-body-sm text-on-surface-variant">
+              <li><a href="#home" class="hover:text-on-surface">Home</a></li>
+              <li><a href="#services" class="hover:text-on-surface">Services</a></li>
+              <li><a href="#how-it-works" class="hover:text-on-surface">How It Works</a></li>
+              <li><a href="#portal-health" class="hover:text-on-surface">Portal Health</a></li>
+              <li><a href="#about" class="hover:text-on-surface">About</a></li>
+            </ul>
+          </div>
+
+          <div>
+            <h4 data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface uppercase mb-gutter-md">Supported Categories</h4>
+            <ul class="flex flex-col gap-gutter-sm text-body-sm text-on-surface-variant">
+              <li>Aadhaar &amp; PAN Services</li>
+              <li>Scholarship Services (NSP)</li>
+              <li>Government Exams</li>
+              <li>Farmer Schemes (PM-KISAN)</li>
+              <li>Payments &amp; Benefits</li>
+            </ul>
+          </div>
+
+          <div>
+            <h4 data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface uppercase mb-gutter-md">Privacy &amp; Safety</h4>
+            <ul class="flex flex-col gap-gutter-sm text-body-sm text-on-surface-variant">
+              <li>Never share Aadhaar, OTP, or passwords.</li>
+              <li>Verify final steps on official .gov.in portals.</li>
+              <li><a href="#about" class="hover:text-on-surface">About &amp; Contact</a></li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="pt-gutter-lg flex flex-col md:flex-row items-start md:items-center justify-between gap-gutter-md text-body-sm text-on-surface-variant">
+          <p data-design-text-token="body-sm">
+            PortalRescue AI provides informational assistance using publicly available sources. Always refer to the relevant official government portal or department for final instructions and decisions.
+          </p>
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm shrink-0">© 2026 PortalRescue AI</span>
+        </div>
+      </div>
+    </footer>
+
+  </div>
+
+  <script>
+    function setSiteLanguage(lang) {
+      const enBtn = document.getElementById('lang-en-btn');
+      const hiBtn = document.getElementById('lang-hi-btn');
+      const heading = document.getElementById('hero-heading');
+      const sub = document.getElementById('hero-sub');
+      if (lang === 'hi') {
+        hiBtn.className = 'px-2.5 py-1 rounded-sm bg-surface text-on-surface shadow-sm font-hi text-label-md transition-colors duration-state-change';
+        enBtn.className = 'px-2.5 py-1 rounded-sm text-on-surface-variant hover:text-on-surface font-label text-label-md transition-colors duration-state-change';
+        heading.textContent = 'सरकारी पोर्टल समझ नहीं आ रहे? आइए इसे आसान बनाते हैं।';
+        heading.classList.add('font-hi');
+        sub.textContent = 'अपनी समस्या अपनी भाषा में लिखें। PortalRescue AI आधिकारिक जानकारी खोजकर आपको सही अगला कदम बताता है।';
+        sub.classList.add('font-hi');
+      } else {
+        enBtn.className = 'px-2.5 py-1 rounded-sm bg-surface text-on-surface shadow-sm font-label text-label-md transition-colors duration-state-change';
+        hiBtn.className = 'px-2.5 py-1 rounded-sm text-on-surface-variant hover:text-on-surface font-hi text-label-md transition-colors duration-state-change';
+        heading.textContent = 'Government portals confusing you? Let’s make things easier.';
+        heading.classList.remove('font-hi');
+        sub.textContent = 'Describe your problem in your own language. PortalRescue AI finds relevant official information and guides you towards the right next step.';
+        sub.classList.remove('font-hi');
+      }
+    }
+
+    function detectLanguage(val) {
+      const indicator = document.getElementById('detected-lang-text');
+      if (!val.trim()) {
+        indicator.textContent = 'Auto-detect: English / Hinglish / हिंदी';
+        return;
+      }
+      if (/[\u0900-\u097F]/.test(val)) {
+        indicator.textContent = 'Detected language: हिंदी (Hindi)';
+      } else if (/\b(kya|aa raha|karun|hai|nahi|kaise|mein)\b/i.test(val)) {
+        indicator.textContent = 'Detected language: Hinglish';
+      } else {
+        indicator.textContent = 'Detected language: English';
+      }
+    }
+
+    function fillHeroQuery(text) {
+      const input = document.getElementById('hero-query-input');
+      input.value = text;
+      detectLanguage(text);
+      input.focus();
+    }
+
+    function handleHeroSubmit(e) {
+      e.preventDefault();
+      window.location.href = '../workspace-desktop/WorkspaceDesktop.html';
+    }
+
+    function startServiceQuery(topic) {
+      fillHeroQuery(topic);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function filterDisruptions(cat, btn) {
+      document.querySelectorAll('.disruption-tab').forEach(b => {
+        b.className = 'disruption-tab px-3.5 py-1.5 rounded-full bg-surface border border-outline-subtle text-on-surface-variant hover:text-on-surface font-label text-label-md';
+      });
+      btn.className = 'disruption-tab px-3.5 py-1.5 rounded-full bg-primary text-on-primary font-label text-label-md';
+      document.querySelectorAll('.disruption-card').forEach(card => {
+        if (cat === 'all' || card.dataset.cat === cat) {
+          card.classList.remove('hidden');
+        } else {
+          card.classList.add('hidden');
+        }
+      });
+    }
+
+    function toggleAllPortals() {
+      const btn = document.getElementById('view-all-portals-btn');
+      btn.querySelector('span').textContent = btn.querySelector('span').textContent === 'View All Portals' ? 'Showing 4 Sample Portals' : 'View All Portals';
+    }
+  </script>
+
+
+</body></html>

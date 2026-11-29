@@ -1,0 +1,430 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PortalRescue AI — Rescue Workspace</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#247B72',
+        'on-primary': '#FFFFFF',
+        'primary-hover': '#1D645D',
+        'primary-container': '#E6F3F1',
+        'on-primary-container': '#003732',
+        'secondary': '#EAF2FA',
+        'on-secondary': '#172B3A',
+        'surface': '#FFFFFF',
+        'on-surface': '#172B3A',
+        'surface-subtle': '#F6F8FA',
+        'on-surface-subtle': '#172B3A',
+        'surface-container': '#F1F5F9',
+        'on-surface-variant': '#475569',
+        'outline': '#CBD5E1',
+        'outline-subtle': '#E2E8F0',
+        'success': '#15803D',
+        'on-success': '#FFFFFF',
+        'success-container': '#ECFDF5',
+        'on-success-container': '#14532D',
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FFFBEB',
+        'on-warning-container': '#78350F',
+        'error': '#B91C1C',
+        'on-error': '#FFFFFF',
+        'error-container': '#FEF2F2',
+        'on-error-container': '#7F1D1D',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '10px',
+        'lg': '12px',
+        'xl': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '64px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['48px', { lineHeight: '56px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['24px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-sm': ['20px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['18px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['15px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-hi': ['15px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '220ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;family=Noto+Sans+Devanagari:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    .font-hi { font-family: 'Noto Sans Devanagari', 'Inter', sans-serif; }
+  </style>
+</head>
+<body class="bg-surface-subtle text-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- WORKSPACE HEADER -->
+    <header class="sticky top-0 z-40 bg-surface border-b border-outline-subtle">
+      <div class="max-w-7xl mx-auto px-gutter-lg h-16 flex items-center justify-between gap-gutter-md">
+        <div class="flex items-center gap-gutter-md">
+          <a href="../landing-desktop/LandingDesktop.html" class="inline-flex items-center gap-gutter-xs text-on-surface-variant hover:text-on-surface font-label text-label-lg">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_back</span>
+            <span>Home</span>
+          </a>
+          <span class="text-outline" aria-hidden="true">|</span>
+          <div class="flex items-center gap-gutter-sm">
+            <svg width="26" height="26" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+              <rect width="32" height="32" rx="8" fill="#247B72"></rect>
+              <circle cx="16" cy="16" r="9" stroke="#FFFFFF" stroke-width="2"></circle>
+              <path d="M16 10L19 16L16 22L13 16L16 10Z" fill="#FFFFFF"></path>
+              <circle cx="16" cy="16" r="2" fill="#247B72"></circle>
+            </svg>
+            <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Rescue Workspace</span>
+          </div>
+        </div>
+
+        <!-- Prototype Verification State Switcher -->
+        <div class="flex items-center gap-gutter-sm">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant uppercase mr-1 hidden lg:inline">Preview State:</span>
+          <div class="inline-flex items-center rounded border border-outline-subtle bg-surface-subtle p-0.5 gap-0.5" role="group" aria-label="Verification state preview">
+            <button type="button" onclick="setWorkspaceState(&#39;supported&#39;, this)" class="state-btn px-2.5 py-1 rounded-sm bg-surface text-on-surface shadow-sm font-label text-label-md">Supported</button>
+            <button type="button" onclick="setWorkspaceState(&#39;partial&#39;, this)" class="state-btn px-2.5 py-1 rounded-sm text-on-surface-variant hover:text-on-surface font-label text-label-md">Partially Confirmed</button>
+            <button type="button" onclick="setWorkspaceState(&#39;unconfirmed&#39;, this)" class="state-btn px-2.5 py-1 rounded-sm text-on-surface-variant hover:text-on-surface font-label text-label-md">Not Confirmed</button>
+            <button type="button" onclick="setWorkspaceState(&#39;processing&#39;, this)" class="state-btn px-2.5 py-1 rounded-sm text-on-surface-variant hover:text-on-surface font-label text-label-md">Processing</button>
+            <button type="button" onclick="setWorkspaceState(&#39;error&#39;, this)" class="state-btn px-2.5 py-1 rounded-sm text-on-surface-variant hover:text-on-surface font-label text-label-md">API Error</button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- TWO-COLUMN WORKSPACE -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-gutter-lg py-gutter-lg grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-start">
+
+      <!-- LEFT PANEL: USER CONVERSATION -->
+      <section aria-label="User Conversation" class="lg:col-span-5 bg-surface border border-outline-subtle rounded-lg flex flex-col justify-between min-h-[680px]">
+        <div class="p-gutter-lg border-b border-outline-subtle flex items-center justify-between gap-gutter-sm">
+          <div>
+            <h1 data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface">Your Problem &amp; Follow-ups</h1>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Detected language: Hinglish</span>
+          </div>
+          <select aria-label="Response language" class="rounded border border-outline-subtle bg-surface-subtle px-2.5 py-1.5 font-label text-label-md text-on-surface focus:border-primary focus:ring-0">
+            <option selected>Hinglish</option>
+            <option>English</option>
+            <option>हिंदी (Hindi)</option>
+          </select>
+        </div>
+
+        <!-- Conversation History -->
+        <div id="chat-history" class="flex-1 p-gutter-lg flex flex-col gap-gutter-md overflow-y-auto">
+          <div class="bg-secondary text-on-secondary rounded-lg p-gutter-md">
+            <div class="flex items-center justify-between gap-gutter-sm mb-1">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-on-primary-container">Original Question</span>
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant">10:02 AM</span>
+            </div>
+            <p data-design-text-token="body-md" class="font-body text-body-md">
+              NSP mein face authentication error 904 aa raha hai. Kya karun?
+            </p>
+          </div>
+
+          <div class="bg-surface-subtle border border-outline-subtle rounded-lg p-gutter-md">
+            <div class="flex items-center justify-between gap-gutter-sm mb-1">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-on-surface-variant">PortalRescue AI</span>
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant">10:02 AM</span>
+            </div>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface">
+              Mainne official NSP aur UIDAI AadhaarFaceRD guidelines check ki hain. Right panel mein step-by-step rescue plan aur verified official links dekhein.
+            </p>
+          </div>
+        </div>
+
+        <!-- Follow-up Input -->
+        <form onsubmit="sendFollowUp(event)" class="p-gutter-md border-t border-outline-subtle bg-surface-subtle rounded-b-lg">
+          <label for="followup-input" class="sr-only">Ask a follow-up question</label>
+          <div class="flex items-center gap-gutter-sm">
+            <input id="followup-input" type="text" placeholder="Ask a follow-up in Hindi, Hinglish, or English..." class="flex-1 rounded border border-outline bg-surface px-3.5 py-2.5 text-body-md text-on-surface placeholder:text-on-surface-variant focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none">
+            <button type="submit" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="inline-flex items-center justify-center gap-gutter-xs px-4 py-2.5 rounded bg-primary text-on-primary hover:bg-primary-hover transition-colors duration-state-change">
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Send</span>
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">send</span>
+            </button>
+          </div>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant mt-2 flex items-center gap-1">
+            <span class="material-symbols-outlined text-[15px] text-warning" aria-hidden="true">shield_lock</span>
+            <span>Never share your Aadhaar number, OTP, or password.</span>
+          </p>
+        </form>
+      </section>
+
+      <!-- RIGHT PANEL: LIVE AGENT ACTIVITY & RESULTS -->
+      <section aria-label="Live Agent Activity and Rescue Plan" class="lg:col-span-7 flex flex-col gap-gutter-lg">
+
+        <!-- Progress Timeline Card -->
+        <article class="bg-surface border border-outline-subtle rounded-lg p-gutter-lg">
+          <div class="flex items-center justify-between gap-gutter-md mb-gutter-md">
+            <h2 data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface">Live Agent Activity &amp; Verification</h2>
+            <span id="timeline-timestamp" data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant">Checked: 29 Nov 2026, 10:02:18 IST</span>
+          </div>
+
+          <ol id="agent-timeline" class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-sm">
+            <li class="flex items-start gap-gutter-sm p-gutter-sm rounded bg-surface-subtle border border-outline-subtle">
+              <span class="material-symbols-outlined text-[18px] text-success mt-0.5" aria-hidden="true">check_circle</span>
+              <div>
+                <p data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">1. Understanding user query</p>
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Gemini · Hinglish · NSP Face Auth 904</p>
+              </div>
+            </li>
+            <li class="flex items-start gap-gutter-sm p-gutter-sm rounded bg-surface-subtle border border-outline-subtle">
+              <span class="material-symbols-outlined text-[18px] text-success mt-0.5" aria-hidden="true">check_circle</span>
+              <div>
+                <p data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">2. Planning search queries</p>
+                <p data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant">&#34;NSP OTR face authentication error 904&#34;</p>
+              </div>
+            </li>
+            <li class="flex items-start gap-gutter-sm p-gutter-sm rounded bg-surface-subtle border border-outline-subtle">
+              <span class="material-symbols-outlined text-[18px] text-success mt-0.5" aria-hidden="true">check_circle</span>
+              <div>
+                <p data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">3. Searching with Scrapingdog</p>
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">4 official .gov.in results found</p>
+              </div>
+            </li>
+            <li class="flex items-start gap-gutter-sm p-gutter-sm rounded bg-surface-subtle border border-outline-subtle">
+              <span class="material-symbols-outlined text-[18px] text-success mt-0.5" aria-hidden="true">check_circle</span>
+              <div>
+                <p data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">4. Fetching official webpages</p>
+                <p data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant">HTTP 200 · scholarships.gov.in</p>
+              </div>
+            </li>
+            <li class="flex items-start gap-gutter-sm p-gutter-sm rounded bg-surface-subtle border border-outline-subtle">
+              <span class="material-symbols-outlined text-[18px] text-success mt-0.5" aria-hidden="true">check_circle</span>
+              <div>
+                <p data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">5. Checking relevance &amp; dates</p>
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Verified against 2026 OTR FAQ</p>
+              </div>
+            </li>
+            <li class="flex items-start gap-gutter-sm p-gutter-sm rounded bg-surface-subtle border border-outline-subtle">
+              <span class="material-symbols-outlined text-[18px] text-success mt-0.5" aria-hidden="true">check_circle</span>
+              <div>
+                <p data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">6. Preparing rescue plan</p>
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Ready with 3 checklist steps</p>
+              </div>
+            </li>
+          </ol>
+        </article>
+
+        <!-- FINAL RESCUE RESULT CARD -->
+        <article id="rescue-result-card" data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-surface border border-outline-subtle rounded-lg p-gutter-lg shadow-sm flex flex-col gap-gutter-lg">
+          <div class="flex flex-wrap items-center justify-between gap-gutter-md pb-gutter-md border-b border-outline-subtle">
+            <div>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant uppercase">Rescue Plan</span>
+              <h2 id="result-title" data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">What we found</h2>
+            </div>
+            <span id="verification-badge" data-component-id="badge-success" data-component-type="badge" data-component-variant="success" class="inline-flex items-center gap-gutter-xs px-3 py-1 rounded-full bg-success-container text-on-success-container">
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">verified</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm">SUPPORTED</span>
+            </span>
+          </div>
+
+          <!-- Explanation in detected language -->
+          <div id="result-explanation-box">
+            <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface mb-1">Explanation (Hinglish)</h3>
+            <p id="result-explanation" data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">
+              NSP OTR face authentication mein Error 904 tab aata hai jab aapke phone mein AadhaarFaceRD app purana ho ya aapka Aadhaar biometric lock on ho. Niche diye gaye steps follow karein.
+            </p>
+          </div>
+
+          <!-- Interactive Checklist -->
+          <div id="result-checklist-box">
+            <div class="flex items-center justify-between mb-gutter-sm">
+              <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Recommended steps</h3>
+              <span id="checklist-progress" data-design-text-token="mono-sm" class="font-mono text-mono-sm text-primary">0 / 3 completed</span>
+            </div>
+            <div class="flex flex-col gap-gutter-sm">
+              <label class="flex items-start gap-gutter-sm p-gutter-md rounded bg-surface-subtle border border-outline-subtle cursor-pointer hover:border-primary">
+                <input type="checkbox" onchange="updateChecklist()" class="rescue-check mt-1 rounded border-outline text-primary focus:ring-primary">
+                <div>
+                  <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface block">Update the AadhaarFaceRD application</span>
+                  <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Google Play Store se official UIDAI AadhaarFaceRD app update karein.</span>
+                </div>
+              </label>
+              <label class="flex items-start gap-gutter-sm p-gutter-md rounded bg-surface-subtle border border-outline-subtle cursor-pointer hover:border-primary">
+                <input type="checkbox" onchange="updateChecklist()" class="rescue-check mt-1 rounded border-outline text-primary focus:ring-primary">
+                <div>
+                  <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface block">Check Aadhaar biometric lock/unlock status</span>
+                  <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">myAadhaar portal par login karke biometric unlock karein aur 10 minute baad retry karein.</span>
+                </div>
+              </label>
+              <label class="flex items-start gap-gutter-sm p-gutter-md rounded bg-surface-subtle border border-outline-subtle cursor-pointer hover:border-primary">
+                <input type="checkbox" onchange="updateChecklist()" class="rescue-check mt-1 rounded border-outline text-primary focus:ring-primary">
+                <div>
+                  <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface block">Follow the instructions on the official NSP grievance page</span>
+                  <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Agar error bana rahe, toh NSP Grievance portal par OTR reference ke saath ticket raise karein.</span>
+                </div>
+              </label>
+            </div>
+          </div>
+
+          <!-- Required Documents (Source-supported) -->
+          <div id="result-docs-box" class="p-gutter-md rounded bg-surface-subtle border border-outline-subtle">
+            <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface mb-1">Required details (supported by source)</h3>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">
+              NSP OTR Reference Number, registered mobile number (for myAadhaar OTP), and latest AadhaarFaceRD app.
+            </p>
+          </div>
+
+          <!-- Important Warnings -->
+          <div id="result-warning-box" class="p-gutter-md rounded bg-warning-container text-on-warning-container flex items-start gap-gutter-sm">
+            <span class="material-symbols-outlined text-[18px] mt-0.5 shrink-0" aria-hidden="true">warning</span>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm">
+              <strong>Important warning:</strong> Never share your Aadhaar number, OTP, or NSP password with any third-party agent or unverified website.
+            </p>
+          </div>
+
+          <!-- Official Sources -->
+          <div id="result-sources-box" class="flex flex-col gap-gutter-sm">
+            <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Official sources &amp; timestamps</h3>
+            <div class="p-gutter-md rounded border border-outline-subtle flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-sm">
+              <div>
+                <p data-design-text-token="title-md" class="font-title text-title-md text-on-surface">NSP OTR &amp; Face Authentication FAQ</p>
+                <p data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant">scholarships.gov.in · Updated: Oct 2026 · Checked: 29 Nov 2026</p>
+              </div>
+              <a href="https://scholarships.gov.in" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-primary hover:text-primary-hover font-label text-label-lg shrink-0">
+                <span>Open official source</span>
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">open_in_new</span>
+              </a>
+            </div>
+          </div>
+
+          <!-- Action Bar -->
+          <div class="pt-gutter-md border-t border-outline-subtle flex flex-wrap items-center gap-gutter-sm">
+            <button type="button" onclick="copyGuidance(this)" class="inline-flex items-center gap-gutter-xs px-4 py-2 rounded border border-outline bg-surface hover:bg-surface-subtle text-on-surface font-label text-label-lg transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">content_copy</span>
+              <span>Copy guidance</span>
+            </button>
+            <a href="https://scholarships.gov.in" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-gutter-xs px-4 py-2 rounded bg-secondary text-on-secondary hover:bg-surface-container font-label text-label-lg transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">open_in_new</span>
+              <span>Open official source</span>
+            </a>
+            <button type="button" onclick="document.getElementById(&#39;followup-input&#39;).focus()" class="inline-flex items-center gap-gutter-xs px-4 py-2 rounded text-primary hover:bg-primary-container font-label text-label-lg ml-auto transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">reply</span>
+              <span>Ask a follow-up question</span>
+            </button>
+          </div>
+        </article>
+
+      </section>
+    </main>
+  </div>
+
+  <script>
+    function updateChecklist() {
+      const checks = document.querySelectorAll('.rescue-check');
+      const done = Array.from(checks).filter(c => c.checked).length;
+      document.getElementById('checklist-progress').textContent = `${done} / ${checks.length} completed`;
+    }
+
+    function copyGuidance(btn) {
+      const label = btn.querySelector('span:last-child');
+      label.textContent = 'Copied';
+      setTimeout(() => { label.textContent = 'Copy guidance'; }, 1800);
+    }
+
+    function sendFollowUp(e) {
+      e.preventDefault();
+      const input = document.getElementById('followup-input');
+      const val = input.value.trim();
+      if (!val) return;
+      const history = document.getElementById('chat-history');
+      const msg = document.createElement('div');
+      msg.className = 'bg-secondary text-on-secondary rounded-lg p-gutter-md';
+      msg.innerHTML = `<div class="flex items-center justify-between gap-gutter-sm mb-1"><span class="font-label text-label-sm uppercase text-primary">Follow-up</span><span class="font-mono text-mono-sm text-on-surface-variant">Just now</span></div><p class="font-body text-body-md"></p>`;
+      msg.querySelector('p').textContent = val;
+      history.appendChild(msg);
+      input.value = '';
+      history.scrollTop = history.scrollHeight;
+    }
+
+    function setWorkspaceState(state, btn) {
+      document.querySelectorAll('.state-btn').forEach(b => {
+        b.className = 'state-btn px-2.5 py-1 rounded-sm text-on-surface-variant hover:text-on-surface font-label text-label-md';
+      });
+      btn.className = 'state-btn px-2.5 py-1 rounded-sm bg-surface text-on-surface shadow-sm font-label text-label-md';
+
+      const badge = document.getElementById('verification-badge');
+      const title = document.getElementById('result-title');
+      const explanation = document.getElementById('result-explanation');
+
+      if (state === 'supported') {
+        badge.className = 'inline-flex items-center gap-gutter-xs px-3 py-1 rounded-full bg-success-container text-on-success-container';
+        badge.innerHTML = '<span class="material-symbols-outlined text-[16px]" aria-hidden="true">verified</span><span class="font-label text-label-sm">SUPPORTED</span>';
+        title.textContent = 'What we found';
+        explanation.textContent = 'NSP OTR face authentication mein Error 904 tab aata hai jab aapke phone mein AadhaarFaceRD app purana ho ya aapka Aadhaar biometric lock on ho. Niche diye gaye steps follow karein.';
+      } else if (state === 'partial') {
+        badge.className = 'inline-flex items-center gap-gutter-xs px-3 py-1 rounded-full bg-warning-container text-on-warning-container';
+        badge.innerHTML = '<span class="material-symbols-outlined text-[16px]" aria-hidden="true">info</span><span class="font-label text-label-sm">PARTIALLY CONFIRMED</span>';
+        title.textContent = 'Partial guidance found';
+        explanation.textContent = 'Official FAQ confirms AadhaarFaceRD update is required, but state-specific scholarship deadline extensions could not be verified from the retrieved page.';
+      } else if (state === 'unconfirmed') {
+        badge.className = 'inline-flex items-center gap-gutter-xs px-3 py-1 rounded-full bg-error-container text-on-error-container';
+        badge.innerHTML = '<span class="material-symbols-outlined text-[16px]" aria-hidden="true">error</span><span class="font-label text-label-sm">NOT CONFIRMED</span>';
+        title.textContent = 'Sources could not confirm this issue';
+        explanation.textContent = 'Reliable official evidence could not be confirmed or sources conflict. Please check directly on scholarships.gov.in rather than relying on unverified steps.';
+      } else if (state === 'processing') {
+        badge.className = 'inline-flex items-center gap-gutter-xs px-3 py-1 rounded-full bg-secondary text-on-secondary';
+        badge.innerHTML = '<span class="material-symbols-outlined text-[16px]" aria-hidden="true">hourglass_top</span><span class="font-label text-label-sm">CHECKING SOURCES</span>';
+        title.textContent = 'Fetching & verifying official pages...';
+        explanation.textContent = 'Scrapingdog has retrieved 4 candidate official pages. Verifying publication dates and relevance before generating your rescue plan.';
+      } else if (state === 'error') {
+        badge.className = 'inline-flex items-center gap-gutter-xs px-3 py-1 rounded-full bg-error-container text-on-error-container';
+        badge.innerHTML = '<span class="material-symbols-outlined text-[16px]" aria-hidden="true">cloud_off</span><span class="font-label text-label-sm">VERIFICATION ERROR</span>';
+        title.textContent = 'Unable to reach live search service';
+        explanation.textContent = 'The official portal or search service timed out. Please retry in a few moments or visit scholarships.gov.in directly.';
+      }
+    }
+  </script>
+
+
+</body></html>
