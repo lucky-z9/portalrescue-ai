@@ -1,5 +1,12 @@
 import re
 
+from knowledge.privacy import PRIVACY_NOTICE
+from knowledge.query_planner import (
+    QueryContextInput,
+    SearchIntentPlan,
+    build_search_intent,
+)
+from knowledge.source_validator import validate_official_url
 from schemas.rescue import (
     ChecklistStepSchema,
     LanguageCode,
@@ -49,7 +56,7 @@ def is_nsp_error_904_example(question: str) -> bool:
 
 
 def _build_nsp_demo_response(
-    query: str,
+    intent: SearchIntentPlan,
     detected_language: LanguageCode,
     response_language: LanguageCode,
 ) -> RescueResponse:
@@ -74,11 +81,39 @@ def _build_nsp_demo_response(
 
     heading, explanation, assistant_message = explanation_by_lang[response_language]
 
+    sample_url = "https://scholarships.gov.in/"
+    validation = validate_official_url(sample_url, portal_id="nsp")
+    sources = (
+        [
+            OfficialSourceSchema(
+                title="NSP OTR & Face Authentication FAQ (Illustrative Sample)",
+                domain=validation.normalized_domain or "scholarships.gov.in",
+                url=sample_url,
+                meta="scholarships.gov.in · Illustrative sample reference (DEMO MODE — not live)",
+                mobile_meta="scholarships.gov.in · Demo sample (not live)",
+            )
+        ]
+        if validation.is_valid
+        else []
+    )
+
+    warning_text = (
+        f"DEMO MODE — NOT LIVE: {' '.join(intent.privacy_warnings)}"
+        if intent.privacy_warnings
+        else f"DEMO MODE — NOT LIVE: {PRIVACY_NOTICE}"
+    )
+
+    planned_query_display = (
+        intent.planned_queries[0]
+        if intent.planned_queries
+        else '"NSP OTR face authentication error 904" (demo)'
+    )
+
     return RescueResponse(
         demo_mode=True,
         demo_notice="DEMO MODE — NOT LIVE",
         is_sample_match=True,
-        query=query,
+        query=intent.original_question,
         detected_language=detected_language,
         response_language=response_language,
         verification_status="preview",
@@ -92,13 +127,13 @@ def _build_nsp_demo_response(
             TimelineStepSchema(
                 id="t1",
                 title="1. Understanding user query",
-                detail=f"Demo parser · {detected_language} · NSP Face Auth 904",
+                detail=f"MVP Portal: {intent.portal_name or 'NSP'} · {detected_language}",
                 status="done",
             ),
             TimelineStepSchema(
                 id="t2",
                 title="2. Planning search queries",
-                detail='"NSP OTR face authentication error 904" (demo)',
+                detail=planned_query_display,
                 is_mono_detail=True,
                 status="done",
             ),
@@ -151,64 +186,80 @@ def _build_nsp_demo_response(
         required_details=(
             "Illustrative sample details: NSP OTR Reference Number, registered mobile number (for myAadhaar OTP), and latest AadhaarFaceRD app."
         ),
-        warning_text=(
-            "DEMO MODE — NOT LIVE: Never share your Aadhaar number, OTP, or NSP password with any third-party agent or unverified website."
-        ),
-        sources=[
-            OfficialSourceSchema(
-                title="NSP OTR & Face Authentication FAQ (Illustrative Sample)",
-                domain="scholarships.gov.in",
-                url="https://scholarships.gov.in",
-                meta="scholarships.gov.in · Illustrative sample reference (DEMO MODE — not live)",
-                mobile_meta="scholarships.gov.in · Demo sample (not live)",
-            )
-        ],
+        warning_text=warning_text,
+        sources=sources,
     )
 
 
 def _build_unconnected_demo_response(
-    query: str,
+    intent: SearchIntentPlan,
     detected_language: LanguageCode,
     response_language: LanguageCode,
 ) -> RescueResponse:
     """
     Return an honest, non-fabricated response for non-sample queries until
-    Gemini and Scrapingdog are integrated.
+    Gemini and Scrapingdog are integrated, surfacing portal tier and safe clarifications.
     """
+    portal_summary = (
+        f"{intent.portal_name} ({'MVP supported' if intent.is_mvp_supported else 'Planned integration'})"
+        if intent.portal_name
+        else "Unidentified portal"
+    )
+
+    clarification_note = ""
+    if intent.needs_clarification and intent.clarification_questions:
+        clarification_note = f" Additional context needed: {intent.clarification_questions[0]}"
+
+    explanation = (
+        f"Your question was analyzed locally in DEMO MODE ({portal_summary}). "
+        "Because Gemini and Scrapingdog APIs are not connected yet, PortalRescue AI "
+        "does not generate unverified steps or fabricated official citations."
+        f"{clarification_note}"
+    )
+
+    warning_text = (
+        f"DEMO MODE — NOT LIVE: {' '.join(intent.privacy_warnings)}"
+        if intent.privacy_warnings
+        else f"DEMO MODE — NOT LIVE: {PRIVACY_NOTICE} Always verify steps directly on official .gov.in portals."
+    )
+
+    planned_query_display = (
+        intent.planned_queries[0]
+        if intent.planned_queries
+        else "Pending query planner output"
+    )
+
     return RescueResponse(
         demo_mode=True,
         demo_notice="DEMO MODE — NOT LIVE",
         is_sample_match=False,
-        query=query,
+        query=intent.original_question,
         detected_language=detected_language,
         response_language=response_language,
         verification_status="unconfirmed",
         verification_label="NOT CONFIRMED",
         title="Live source verification not connected yet",
         explanation_heading="Demo Mode Notice",
-        explanation=(
-            "Your question was received by the FastAPI backend in DEMO MODE. "
-            "Because Gemini and Scrapingdog APIs are not connected yet, PortalRescue AI "
-            "does not generate unverified steps or fabricated official citations for custom queries. "
-            "Try the NSP Error 904 example to preview a structured sample rescue plan."
-        ),
+        explanation=explanation,
         assistant_message=(
-            "DEMO MODE — NOT LIVE: Backend received your question, but live Gemini and "
-            "Scrapingdog search are not connected yet. No unverified guidance was fabricated."
+            "DEMO MODE — NOT LIVE: Backend prepared your privacy-safe search intent, "
+            "but live Gemini and Scrapingdog search are not connected yet. No unverified guidance was fabricated."
+            f"{clarification_note}"
         ),
         timeline_timestamp="DEMO MODE · Live APIs not connected",
         timeline_steps=[
             TimelineStepSchema(
                 id="c1",
                 title="1. Understanding user query",
-                detail=f"Backend received query ({detected_language})",
+                detail=f"{portal_summary} · {detected_language}",
                 status="done",
             ),
             TimelineStepSchema(
                 id="c2",
                 title="2. Planning search queries",
-                detail="Pending Gemini integration",
-                status="pending",
+                detail=planned_query_display,
+                is_mono_detail=True,
+                status="done" if intent.allowed_domains else "pending",
             ),
             TimelineStepSchema(
                 id="c3",
@@ -239,31 +290,30 @@ def _build_unconnected_demo_response(
         required_details=(
             "Live official document requirements will appear once Scrapingdog and Gemini verification are connected."
         ),
-        warning_text=(
-            "DEMO MODE — NOT LIVE: Never share your Aadhaar number, OTP, or password. Always verify steps directly on official .gov.in portals."
-        ),
+        warning_text=warning_text,
         sources=[],
     )
 
 
 def generate_rescue_plan(request: RescueRequest) -> RescueResponse:
     """
-    Orchestrate rescue plan generation.
+    Orchestrate rescue plan generation using the modular knowledge & rules layer.
     Currently serves DEMO MODE responses cleanly so real Gemini + Scrapingdog
-    services can replace this implementation without changing API contracts.
+    services can plug in without changing API contracts.
     """
     detected = detect_language(request.question)
     response_language = request.language or detected
+    intent = build_search_intent(QueryContextInput(question=request.question))
 
-    if is_nsp_error_904_example(request.question):
+    if is_nsp_error_904_example(intent.original_question):
         return _build_nsp_demo_response(
-            query=request.question,
+            intent=intent,
             detected_language=detected,
             response_language=response_language,
         )
 
     return _build_unconnected_demo_response(
-        query=request.question,
+        intent=intent,
         detected_language=detected,
         response_language=response_language,
     )
