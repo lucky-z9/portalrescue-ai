@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { useTranslation } from '../../i18n/LanguageContext';
 import {
   fetchPortalHealth,
   INITIAL_PORTAL_HEALTH_ITEMS,
@@ -29,27 +30,43 @@ const STATUS_BADGE_MAP: Record<
   },
 };
 
-function formatTimestamp(isoString: string | null): string {
-  if (!isoString) return 'Not checked yet';
+function formatTimestamp(
+  isoString: string | null,
+  notCheckedYetLabel: string,
+  locale: string
+): string {
+  if (!isoString) return notCheckedYetLabel;
   const parsed = new Date(isoString);
   if (Number.isNaN(parsed.getTime())) return isoString;
-  return parsed.toLocaleString(undefined, {
+  return parsed.toLocaleString(locale, {
     dateStyle: 'medium',
     timeStyle: 'medium',
   });
 }
 
+function getLocalizedPortalName(
+  portal: PortalHealthItem,
+  portalNames: Record<string, string>
+): string {
+  return portalNames[portal.id] ?? portal.name;
+}
+
 export function PortalHealthSection() {
+  const { language, t, fontClass } = useTranslation();
+  const ph = t.portalHealth;
+
   const [portals, setPortals] = useState<PortalHealthItem[]>(
     INITIAL_PORTAL_HEALTH_ITEMS
   );
   const [lastRefreshedAt, setLastRefreshedAt] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState<boolean>(false);
-  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [errorKind, setErrorKind] = useState<'none' | 'network' | 'status'>('none');
+  const [errorStatus, setErrorStatus] = useState<number | null>(null);
 
   const runHealthCheck = useCallback(async (signal?: AbortSignal) => {
     setIsLoading(true);
-    setErrorMessage(null);
+    setErrorKind('none');
+    setErrorStatus(null);
 
     try {
       const data = await fetchPortalHealth(signal);
@@ -59,10 +76,11 @@ export function PortalHealthSection() {
       if (err instanceof DOMException && err.name === 'AbortError') {
         return;
       }
-      if (err instanceof RescueApiError) {
-        setErrorMessage(err.message);
+      if (err instanceof RescueApiError && err.statusCode) {
+        setErrorKind('status');
+        setErrorStatus(err.statusCode);
       } else {
-        setErrorMessage('Unable to fetch portal reachability status.');
+        setErrorKind('network');
       }
     } finally {
       if (!signal?.aborted) {
@@ -77,26 +95,35 @@ export function PortalHealthSection() {
     return () => controller.abort();
   }, [runHealthCheck]);
 
+  const errorMessage =
+    errorKind === 'network'
+      ? t.errors.portalHealthUnreachable
+      : errorKind === 'status'
+      ? `${t.errors.portalHealthStatusPrefix} ${errorStatus ?? ''}.`.trim()
+      : null;
+
   return (
     <section
       id="portal-health"
-      className="bg-surface px-gutter-md py-8 md:px-0 md:py-section border-b border-outline-subtle"
+      className={`bg-surface px-gutter-md py-8 md:px-0 md:py-section border-b border-outline-subtle ${fontClass}`}
     >
       <div className="max-w-7xl mx-auto md:px-gutter-lg">
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-gutter-md mb-gutter-md md:mb-gutter-xl">
           <div className="max-w-2xl">
             <span className="hidden md:inline font-label text-label-sm text-primary uppercase tracking-wider">
-              Portal Health Monitor
+              {ph.eyebrow}
             </span>
             <h2 className="font-headline text-headline-lg-mobile md:text-headline-lg text-on-surface md:mt-1 mb-1 md:mb-gutter-sm">
-              Government Portal Health Monitor
+              {ph.heading}
             </h2>
             <p className="font-body text-body-sm md:text-body-lg text-on-surface-variant">
-              Check live HTTP reachability for the four selected official public-service websites.
+              {ph.subcopy}
             </p>
             <p className="font-mono text-mono-sm text-on-surface-variant mt-1">
-              Last refreshed:{' '}
-              {isLoading ? 'Checking portals...' : formatTimestamp(lastRefreshedAt)}
+              {ph.lastRefreshedLabel}:{' '}
+              {isLoading
+                ? ph.checkingPortals
+                : formatTimestamp(lastRefreshedAt, ph.notCheckedYet, language)}
             </p>
           </div>
 
@@ -111,7 +138,7 @@ export function PortalHealthSection() {
               name="refresh"
               className={`text-[18px] ${isLoading ? 'animate-spin text-primary' : ''}`}
             />
-            <span>{isLoading ? 'Checking...' : 'Refresh'}</span>
+            <span>{isLoading ? ph.checkingBtn : ph.refreshBtn}</span>
           </button>
         </div>
 
@@ -131,7 +158,7 @@ export function PortalHealthSection() {
               disabled={isLoading}
               className="px-3.5 py-1.5 rounded bg-surface border border-outline text-on-surface hover:bg-surface-subtle font-label text-label-md transition-colors duration-state-change"
             >
-              Retry
+              {ph.retryBtn}
             </button>
           </div>
         )}
@@ -140,6 +167,9 @@ export function PortalHealthSection() {
         <div className="hidden md:grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-gutter-lg items-stretch mb-gutter-lg">
           {portals.map((portal) => {
             const badge = STATUS_BADGE_MAP[portal.status];
+            const localizedStatus = ph.statusLabels[portal.status];
+            const localizedName = getLocalizedPortalName(portal, ph.portalNames);
+
             return (
               <article
                 key={portal.id}
@@ -151,27 +181,30 @@ export function PortalHealthSection() {
                       className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full font-label text-label-sm ${badge.classes}`}
                     >
                       <MaterialIcon name={badge.icon} className="text-[14px]" />
-                      {portal.status}
+                      {localizedStatus}
                     </span>
                     {portal.response_time_ms !== null && (
                       <span className="font-mono text-mono-sm text-on-surface-variant">
-                        {portal.response_time_ms} ms
+                        {portal.response_time_ms} {t.common.msUnit}
                       </span>
                     )}
                   </div>
                   <h3 className="font-title text-title-md text-on-surface">
-                    {portal.name}
+                    {localizedName}
                   </h3>
                   <p className="font-mono text-mono-sm text-on-surface-variant mt-0.5">
                     {portal.domain}
                   </p>
                   <p className="font-body text-body-sm text-on-surface-variant mt-gutter-md">
                     {portal.http_status !== null
-                      ? `HTTP ${portal.http_status}`
-                      : portal.detail}
+                      ? `${t.common.httpPrefix} ${portal.http_status}`
+                      : portal.checked_at
+                      ? portal.detail
+                      : ph.defaultDetail}
                   </p>
                   <p className="font-body text-body-sm text-on-surface-variant mt-1">
-                    Last checked: {formatTimestamp(portal.checked_at)}
+                    {ph.lastCheckedLabel}:{' '}
+                    {formatTimestamp(portal.checked_at, ph.notCheckedYet, language)}
                   </p>
                 </div>
                 <a
@@ -180,7 +213,7 @@ export function PortalHealthSection() {
                   rel="noopener noreferrer"
                   className="pt-gutter-sm border-t border-outline-subtle inline-flex items-center justify-between text-primary hover:text-primary-hover font-label text-label-lg"
                 >
-                  <span>Visit Official Website</span>
+                  <span>{t.common.visitOfficialWebsite}</span>
                   <MaterialIcon name="arrow_outward" className="text-[16px]" />
                 </a>
               </article>
@@ -192,6 +225,9 @@ export function PortalHealthSection() {
         <div className="md:hidden flex flex-col gap-gutter-sm mb-gutter-md">
           {portals.map((portal) => {
             const badge = STATUS_BADGE_MAP[portal.status];
+            const localizedStatus = ph.statusLabels[portal.status];
+            const localizedName = getLocalizedPortalName(portal, ph.portalNames);
+
             return (
               <a
                 key={portal.id}
@@ -202,25 +238,27 @@ export function PortalHealthSection() {
               >
                 <div className="min-w-0">
                   <p className="font-title text-title-md text-on-surface">
-                    {portal.name}
+                    {localizedName}
                   </p>
                   <p className="font-mono text-mono-sm text-on-surface-variant truncate">
                     {portal.domain}
-                    {portal.http_status !== null ? ` · HTTP ${portal.http_status}` : ''}
+                    {portal.http_status !== null
+                      ? ` · ${t.common.httpPrefix} ${portal.http_status}`
+                      : ''}
                     {portal.response_time_ms !== null
-                      ? ` · ${portal.response_time_ms} ms`
+                      ? ` · ${portal.response_time_ms} ${t.common.msUnit}`
                       : ''}
                   </p>
                   <p className="font-body text-body-sm text-on-surface-variant mt-0.5">
                     {portal.checked_at
-                      ? `Checked: ${formatTimestamp(portal.checked_at)}`
-                      : portal.detail}
+                      ? `${ph.checkedPrefix}: ${formatTimestamp(portal.checked_at, ph.notCheckedYet, language)}`
+                      : ph.defaultDetail}
                   </p>
                 </div>
                 <span
                   className={`px-2.5 py-0.5 rounded-full font-label text-label-sm shrink-0 ${badge.classes}`}
                 >
-                  {portal.status}
+                  {localizedStatus}
                 </span>
               </a>
             );
@@ -229,7 +267,7 @@ export function PortalHealthSection() {
 
         {/* Required Accessibility Disclaimer */}
         <p className="md:hidden font-body text-body-sm text-on-surface-variant">
-          Checks basic website HTTP reachability only—a reachable homepage does not mean all portal services (such as login, e-KYC, or payments) are working.
+          {ph.accessibilityNoteMobile}
         </p>
         <div className="hidden md:flex p-gutter-md rounded-lg bg-surface-subtle border border-outline-subtle items-start gap-gutter-sm">
           <MaterialIcon
@@ -237,7 +275,7 @@ export function PortalHealthSection() {
             className="text-[18px] text-on-surface-variant mt-0.5 shrink-0"
           />
           <p className="font-body text-body-sm text-on-surface-variant">
-            <strong>Accessibility note:</strong> This monitor checks basic website HTTP reachability only—a reachable homepage does not guarantee that every individual login, e-KYC, or payment service on a portal is functioning.
+            <strong>{ph.accessibilityLabel}</strong> {ph.accessibilityNoteDesktop}
           </p>
         </div>
       </div>

@@ -199,7 +199,10 @@ def test_privacy_safeguards_redact_pii_and_block_sensitive_prompts() -> None:
     # Query planner & /api/rescue must redact PII in response and surface privacy warning
     api_resp = client.post(
         "/api/rescue",
-        json={"question": "NSP error 904 for Aadhaar 1234 5678 9012 and OTP is 654321"},
+        json={
+            "question": "NSP error 904 for Aadhaar 1234 5678 9012 and OTP is 654321",
+            "demo_mode": True,
+        },
     )
     assert api_resp.status_code == 200
     body = api_resp.json()

@@ -1,4 +1,4 @@
-import { SERVICE_DISCOVERY_ITEMS } from '../../data/landingData';
+import { useTranslation } from '../../i18n/LanguageContext';
 import type { ServiceCategoryId, ServiceDiscoveryItem } from '../../types/portal';
 import { MaterialIcon } from '../MaterialIcon';
 
@@ -17,17 +17,21 @@ export function ServiceCategoryExamples({
   isSubmitting,
   activeQuery,
 }: ServiceCategoryExamplesProps) {
+  const { t, fontClass } = useTranslation();
+  const categories = t.serviceDiscovery.items;
+  const ex = t.workspace.examples;
+
   return (
     <section
-      aria-label="Service Categories and Example Questions"
-      className="bg-surface border border-outline-subtle rounded-lg p-gutter-md md:p-gutter-lg"
+      aria-label={ex.servicesLabel}
+      className={`bg-surface border border-outline-subtle rounded-lg p-gutter-md md:p-gutter-lg ${fontClass}`}
     >
       {/* Category Selector Pills */}
       <div className="flex flex-wrap items-center gap-gutter-xs md:gap-gutter-sm">
         <span className="font-label text-label-sm text-on-surface-variant uppercase mr-1">
-          Services:
+          {ex.servicesLabel}
         </span>
-        {SERVICE_DISCOVERY_ITEMS.map((cat) => {
+        {categories.map((cat) => {
           const isSelected = selectedCategory?.id === cat.id;
           return (
             <button
@@ -70,13 +74,13 @@ export function ServiceCategoryExamples({
               onClick={() => onSelectCategory(null)}
               className="font-label text-label-md text-on-surface-variant hover:text-on-surface px-2 py-1 rounded"
             >
-              Hide examples
+              {ex.hideExamples}
             </button>
           </div>
 
           <div className="mt-gutter-sm">
             <p className="font-label text-label-sm text-on-surface-variant uppercase mb-gutter-xs">
-              Example questions — click to run in demo mode
+              {ex.examplePromptHint}
             </p>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-gutter-sm">
               {selectedCategory.exampleQuestions.map((question) => {
@@ -95,7 +99,11 @@ export function ServiceCategoryExamples({
                   >
                     <span className="font-body text-body-sm">{question}</span>
                     <span className="inline-flex items-center gap-1 font-label text-label-sm text-primary">
-                      <span>{isSubmitting && isActiveQuestion ? 'Checking...' : 'Ask this question'}</span>
+                      <span>
+                        {isSubmitting && isActiveQuestion
+                          ? ex.checkingBtn
+                          : ex.askQuestionBtn}
+                      </span>
                       <MaterialIcon name="arrow_forward" className="text-[14px]" />
                     </span>
                   </button>

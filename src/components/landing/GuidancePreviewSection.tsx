@@ -1,14 +1,16 @@
 import { Link } from 'react-router-dom';
-import { GUIDANCE_PREVIEW_SAMPLE } from '../../data/landingData';
-import { ILLUSTRATIVE_WORKSPACE_QUERY } from '../../data/workspaceData';
+import { useTranslation } from '../../i18n/LanguageContext';
 import { MaterialIcon } from '../MaterialIcon';
 
 export function GuidancePreviewSection() {
-  const sample = GUIDANCE_PREVIEW_SAMPLE;
-  const workspaceUrl = `/workspace?q=${encodeURIComponent(ILLUSTRATIVE_WORKSPACE_QUERY)}&lang=hinglish`;
+  const { t, fontClass } = useTranslation();
+  const sample = t.guidancePreview;
+  const workspaceUrl = '/workspace';
 
   return (
-    <section className="bg-surface-subtle px-gutter-md py-8 md:px-0 md:py-section border-b border-outline-subtle">
+    <section
+      className={`bg-surface-subtle px-gutter-md py-8 md:px-0 md:py-section border-b border-outline-subtle ${fontClass}`}
+    >
       <div className="max-w-7xl mx-auto md:px-gutter-lg">
         {/* Header */}
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-gutter-md mb-gutter-md md:mb-gutter-xl">
@@ -45,32 +47,32 @@ export function GuidancePreviewSection() {
             <article className="bg-surface border border-outline-subtle rounded-lg p-gutter-lg">
               <div className="flex items-center justify-between gap-gutter-sm mb-gutter-sm">
                 <span className="font-label text-label-sm text-on-surface-variant uppercase">
-                  User Question
+                  {sample.userQuestionLabel}
                 </span>
                 <span className="px-2 py-0.5 rounded bg-secondary text-on-secondary font-label text-label-sm">
                   {sample.detectedBadge}
                 </span>
               </div>
               <p className="font-title text-title-lg text-on-surface">
-                {sample.question}
+                {sample.sampleQuestion}
               </p>
             </article>
 
             <article className="bg-surface border border-outline-subtle rounded-lg p-gutter-lg flex flex-col gap-gutter-md">
               <div>
                 <h3 className="font-title text-title-md text-on-surface mb-1">
-                  Understanding the problem
+                  {sample.understandingHeading}
                 </h3>
                 <p className="font-body text-body-md text-on-surface-variant">
-                  {sample.understanding}
+                  {sample.sampleUnderstanding}
                 </p>
               </div>
               <div className="pt-gutter-md border-t border-outline-subtle">
                 <h3 className="font-title text-title-md text-on-surface mb-1">
-                  What the official source says
+                  {sample.officialSaysHeading}
                 </h3>
                 <p className="font-body text-body-md text-on-surface-variant">
-                  {sample.officialSays}
+                  {sample.sampleOfficialSays}
                 </p>
               </div>
               <div className="p-gutter-md rounded bg-warning-container text-on-warning-container flex items-start gap-gutter-sm">
@@ -79,7 +81,8 @@ export function GuidancePreviewSection() {
                   className="text-[18px] mt-0.5 shrink-0"
                 />
                 <p className="font-body text-body-sm">
-                  <strong>Important warning:</strong> {sample.warning}
+                  <strong>{sample.importantWarningPrefix}</strong>{' '}
+                  {sample.sampleWarning}
                 </p>
               </div>
             </article>
@@ -90,11 +93,13 @@ export function GuidancePreviewSection() {
             <article className="bg-surface border border-outline-subtle rounded-lg p-gutter-lg shadow-sm">
               <div className="flex items-center justify-between gap-gutter-md pb-gutter-md border-b border-outline-subtle mb-gutter-md">
                 <h3 className="font-title text-title-lg text-on-surface">
-                  Recommended next steps
+                  {sample.recommendedStepsHeading}
                 </h3>
                 <span className="inline-flex items-center gap-gutter-xs px-2.5 py-1 rounded-full bg-primary-container text-on-primary-container">
                   <MaterialIcon name="visibility" className="text-[14px]" />
-                  <span className="font-label text-label-sm">PREVIEW</span>
+                  <span className="font-label text-label-sm">
+                    {sample.previewBadge}
+                  </span>
                 </span>
               </div>
 
@@ -143,7 +148,7 @@ export function GuidancePreviewSection() {
               >
                 <MaterialIcon name="open_in_new" className="text-[18px]" />
                 <span className="font-label text-label-lg">
-                  View official source
+                  {sample.viewOfficialSource}
                 </span>
               </Link>
             </article>
@@ -154,36 +159,39 @@ export function GuidancePreviewSection() {
         <div className="md:hidden flex flex-col gap-gutter-md">
           <div className="bg-surface border border-outline-subtle rounded-lg p-gutter-md">
             <span className="font-label text-label-sm text-on-surface-variant uppercase">
-              User Question
+              {sample.userQuestionLabel}
             </span>
             <p className="font-title text-title-md text-on-surface mt-1">
-              {sample.question}
+              {sample.sampleQuestion}
             </p>
           </div>
 
           <div className="bg-surface border border-outline-subtle rounded-lg p-gutter-md flex flex-col gap-gutter-sm">
             <div className="flex items-center justify-between">
               <h3 className="font-title text-title-md text-on-surface">
-                Recommended steps
+                {sample.recommendedStepsMobileHeading}
               </h3>
               <span className="px-2 py-0.5 rounded-full bg-primary-container text-on-primary-container font-label text-label-sm">
-                PREVIEW
+                {sample.previewBadge}
               </span>
             </div>
             {sample.steps.map((step) => (
-              <p key={step.number} className="font-body text-body-sm text-on-surface-variant">
+              <p
+                key={step.number}
+                className="font-body text-body-sm text-on-surface-variant"
+              >
                 {step.number}. {step.title}.
               </p>
             ))}
             <div className="pt-gutter-sm border-t border-outline-subtle flex items-center justify-between gap-gutter-sm">
               <p className="font-mono text-mono-sm text-on-surface-variant">
-                Source: {sample.sourceCard.domain}
+                {sample.sourcePrefix}: {sample.sourceCard.domain}
               </p>
               <Link
                 to={workspaceUrl}
                 className="font-label text-label-md text-primary"
               >
-                Open preview
+                {sample.openPreview}
               </Link>
             </div>
           </div>

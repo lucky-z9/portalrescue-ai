@@ -73,7 +73,10 @@ const SHARED_NSP_SOURCES = [
  * Five verification state previews directly matching the Stitch Rescue Workspace
  * Desktop specification (`supported`, `partial`, `unconfirmed`, `processing`, `error`).
  */
-export const WORKSPACE_STATES: Record<WorkspaceVerificationState, WorkspaceStateContent> = {
+export const WORKSPACE_STATES: Record<
+  Exclude<WorkspaceVerificationState, 'supported'>,
+  WorkspaceStateContent
+> = {
   preview: {
     state: 'preview',
     label: 'Preview',

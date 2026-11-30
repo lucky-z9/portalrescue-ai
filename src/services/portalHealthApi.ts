@@ -1,9 +1,8 @@
 import type { PortalHealthApiResponse, PortalHealthItem } from '../types/portal';
+import { resolveApiBaseUrl } from './apiConfig';
 import { RescueApiError } from './rescueApi';
 
-const API_BASE_URL =
-  (import.meta.env.VITE_API_BASE_URL as string | undefined)?.replace(/\/+$/, '') ||
-  'http://localhost:8000';
+const API_BASE_URL = resolveApiBaseUrl();
 
 export const INITIAL_PORTAL_HEALTH_ITEMS: PortalHealthItem[] = [
   {
@@ -66,8 +65,9 @@ export async function fetchPortalHealth(
     if (err instanceof DOMException && err.name === 'AbortError') {
       throw err;
     }
+    const targetDisplay = API_BASE_URL || 'http://127.0.0.1:8000';
     throw new RescueApiError(
-      `Unable to reach the Portal Health backend (${API_BASE_URL}/api/portal-health). Ensure the FastAPI server is running.`
+      `Unable to reach the Portal Health backend (${targetDisplay}/api/portal-health). Ensure the FastAPI server is running.`
     );
   }
 

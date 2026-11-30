@@ -1,34 +1,33 @@
 import { Link } from 'react-router-dom';
-import { SERVICE_DISCOVERY_ITEMS } from '../../data/landingData';
+import { useTranslation } from '../../i18n/LanguageContext';
 import { MaterialIcon } from '../MaterialIcon';
 
 export function ServiceDiscoverySection() {
+  const { t, fontClass } = useTranslation();
+  const sd = t.serviceDiscovery;
+
   return (
     <section
       id="services"
-      className="bg-surface px-gutter-md py-8 md:px-0 md:py-section border-b border-outline-subtle"
+      className={`bg-surface px-gutter-md py-8 md:px-0 md:py-section border-b border-outline-subtle ${fontClass}`}
     >
       <div className="max-w-7xl mx-auto md:px-gutter-lg">
         <div className="max-w-2xl mb-gutter-md md:mb-gutter-xl">
           <span className="hidden md:inline font-label text-label-sm text-primary uppercase tracking-wider">
-            Service Discovery
+            {sd.eyebrow}
           </span>
           <h2 className="font-headline text-headline-lg-mobile md:text-headline-lg text-on-surface md:mt-1 mb-1 md:mb-gutter-sm">
-            What do you need help with?
+            {sd.heading}
           </h2>
           <p className="font-body text-body-md md:text-body-lg text-on-surface-variant">
-            <span className="md:hidden">
-              Explore common public services and get guidance.
-            </span>
-            <span className="hidden md:inline">
-              Explore common public services and get guidance for the problem you&apos;re facing.
-            </span>
+            <span className="md:hidden">{sd.subcopyMobile}</span>
+            <span className="hidden md:inline">{sd.subcopyDesktop}</span>
           </p>
         </div>
 
         {/* Desktop 3-column Grid */}
         <div className="hidden md:grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-gutter-lg items-stretch">
-          {SERVICE_DISCOVERY_ITEMS.map((item) => (
+          {sd.items.map((item) => (
             <Link
               key={item.id}
               to={`/workspace?category=${encodeURIComponent(item.id)}`}
@@ -48,7 +47,7 @@ export function ServiceDiscoverySection() {
                 </ul>
               </div>
               <span className="inline-flex items-center gap-gutter-xs text-primary font-label text-label-lg">
-                <span>Explore Service</span>
+                <span>{sd.exploreCta}</span>
                 <MaterialIcon name="arrow_forward" className="text-[16px]" />
               </span>
             </Link>
@@ -57,7 +56,7 @@ export function ServiceDiscoverySection() {
 
         {/* Mobile Compact Row Cards */}
         <div className="md:hidden grid grid-cols-1 gap-gutter-sm">
-          {SERVICE_DISCOVERY_ITEMS.map((item) => (
+          {sd.items.map((item) => (
             <Link
               key={item.id}
               to={`/workspace?category=${encodeURIComponent(item.id)}`}

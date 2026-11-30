@@ -1,9 +1,5 @@
 import { useMemo, useState } from 'react';
-import {
-  DISRUPTION_SAMPLES,
-  DISRUPTION_SOURCE_TYPES,
-  DISRUPTION_TABS,
-} from '../../data/landingData';
+import { useTranslation } from '../../i18n/LanguageContext';
 import {
   fetchDisruptionFeedState,
   filterDisruptionItems,
@@ -13,6 +9,9 @@ import { MaterialIcon } from '../MaterialIcon';
 import { DisruptionCard } from './DisruptionCard';
 
 export function DisruptionFeedSection() {
+  const { t, fontClass } = useTranslation();
+  const df = t.disruptionFeed;
+
   const [selectedCategory, setSelectedCategory] = useState<DisruptionCategory>('all');
   const [selectedSourceType, setSelectedSourceType] =
     useState<DisruptionSourceType>('all');
@@ -29,10 +28,7 @@ export function DisruptionFeedSection() {
     [selectedCategory, selectedSourceType, searchQuery]
   );
 
-  // Use live Scrapingdog items when connected; otherwise filter illustrative card samples.
-  const sourceItems = feedState.liveConnected
-    ? feedState.items
-    : DISRUPTION_SAMPLES;
+  const sourceItems = feedState.liveConnected ? feedState.items : df.samples;
 
   const visibleItems = useMemo(
     () =>
@@ -56,19 +52,21 @@ export function DisruptionFeedSection() {
   };
 
   return (
-    <section className="bg-surface-subtle px-gutter-md py-8 md:px-0 md:py-section border-b border-outline-subtle">
+    <section
+      className={`bg-surface-subtle px-gutter-md py-8 md:px-0 md:py-section border-b border-outline-subtle ${fontClass}`}
+    >
       <div className="max-w-7xl mx-auto md:px-gutter-lg">
         {/* Section Heading */}
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-gutter-md mb-gutter-md md:mb-gutter-lg">
           <div className="max-w-2xl">
             <span className="hidden md:inline font-label text-label-sm text-primary uppercase tracking-wider">
-              Service Disruption Intelligence
+              {df.eyebrow}
             </span>
             <h2 className="font-headline text-headline-lg-mobile md:text-headline-lg text-on-surface md:mt-1 mb-1 md:mb-gutter-sm">
-              Stay informed about public-service updates.
+              {df.heading}
             </h2>
             <p className="font-body text-body-md md:text-body-lg text-on-surface-variant">
-              Explore relevant updates, reported issues and official announcements affecting public services.
+              {df.subcopy}
             </p>
           </div>
           <button
@@ -76,11 +74,11 @@ export function DisruptionFeedSection() {
             onClick={handleResetFilters}
             className="inline-flex items-center gap-gutter-sm px-4 py-2 rounded border border-outline bg-surface hover:bg-surface-container text-on-surface font-label text-label-lg self-start md:self-auto transition-colors duration-state-change"
           >
-            <span>View All Updates</span>
+            <span>{df.viewAllBtn}</span>
           </button>
         </div>
 
-        {/* Clear "Live updates not connected yet" State Banner */}
+        {/* Clear Disconnected Notice */}
         {!feedState.liveConnected && (
           <div
             role="status"
@@ -92,24 +90,23 @@ export function DisruptionFeedSection() {
             />
             <div>
               <p className="font-title text-title-md text-on-surface">
-                {feedState.statusTitle}
+                {df.notConnectedTitle}
               </p>
               <p className="font-body text-body-sm text-on-surface-variant mt-0.5">
-                {feedState.statusDetail} Showing clearly labeled illustrative sample cards below to preview filtering and card layout.
+                {df.notConnectedDetail} {df.sampleBannerContinuation}
               </p>
             </div>
           </div>
         )}
 
-        {/* Filter Controls: Category Tabs, Source-Type Filter & Search Field */}
+        {/* Filter Controls */}
         <div className="flex flex-col gap-gutter-md mb-gutter-lg">
-          {/* Category Filter Tabs */}
           <div
             className="flex flex-wrap items-center gap-gutter-xs md:gap-gutter-sm"
             role="tablist"
-            aria-label="Disruption categories"
+            aria-label={df.categoryAriaLabel}
           >
-            {DISRUPTION_TABS.map((tab) => {
+            {df.tabs.map((tab) => {
               const isActive = selectedCategory === tab.id;
               return (
                 <button
@@ -130,7 +127,6 @@ export function DisruptionFeedSection() {
             })}
           </div>
 
-          {/* Search Input + Source-Type Filter */}
           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-gutter-sm md:gap-gutter-md">
             <div className="relative flex-1 max-w-md">
               <MaterialIcon
@@ -141,8 +137,8 @@ export function DisruptionFeedSection() {
                 type="search"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search by portal, headline, or source..."
-                aria-label="Filter service disruption updates"
+                placeholder={df.searchPlaceholder}
+                aria-label={df.searchAriaLabel}
                 className="w-full rounded border border-outline bg-surface pl-9 pr-3 py-2 text-body-sm md:text-body-md text-on-surface placeholder:text-on-surface-variant focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none min-h-[42px]"
               />
             </div>
@@ -150,12 +146,12 @@ export function DisruptionFeedSection() {
             <div
               className="flex flex-wrap items-center gap-gutter-xs"
               role="group"
-              aria-label="Source type filter"
+              aria-label={df.sourceFilterAriaLabel}
             >
               <span className="font-label text-label-sm text-on-surface-variant uppercase mr-1">
-                Source:
+                {df.sourceFilterLabel}
               </span>
-              {DISRUPTION_SOURCE_TYPES.map((source) => {
+              {df.sourceTypes.map((source) => {
                 const isSelected = selectedSourceType === source.id;
                 return (
                   <button
@@ -192,11 +188,11 @@ export function DisruptionFeedSection() {
             />
             <h3 className="font-title text-title-md text-on-surface mb-1">
               {selectedCategory === 'announcements' && !searchQuery.trim()
-                ? 'Live updates not connected yet — no government announcements'
-                : 'No matching entries found'}
+                ? df.emptyAnnouncementsHeading
+                : df.emptyDefaultHeading}
             </h3>
             <p className="font-body text-body-sm text-on-surface-variant max-w-lg mx-auto mb-gutter-md">
-              Live government announcements, news reports, and official notices are populated only after connecting Scrapingdog Search &amp; News verification.
+              {df.emptyBody}
             </p>
             {hasActiveFilters && (
               <button
@@ -204,14 +200,14 @@ export function DisruptionFeedSection() {
                 onClick={handleResetFilters}
                 className="inline-flex items-center gap-gutter-xs px-4 py-2 rounded border border-outline bg-surface hover:bg-surface-subtle text-on-surface font-label text-label-lg transition-colors duration-state-change"
               >
-                Reset filters
+                {df.resetFiltersBtn}
               </button>
             )}
           </div>
         )}
 
         <p className="font-body text-body-sm text-on-surface-variant">
-          Note: Cards above are clearly labelled illustrative sample entries. Live incident headlines, dates, and URLs are populated only via Scrapingdog Google Search &amp; conditional Google News verification.
+          {df.noteText}
         </p>
       </div>
     </section>

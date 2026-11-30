@@ -17,3 +17,11 @@
 .font-hi {
   font-family: 'Noto Sans Devanagari', 'Inter', sans-serif;
 }
+
+.font-te {
+  font-family: 'Noto Sans Telugu', 'Inter', sans-serif;
+}
+
+.font-bn {
+  font-family: 'Noto Sans Bengali', 'Inter', sans-serif;
+}

@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { useTranslation } from '../../i18n/LanguageContext';
 import type { DisruptionItem } from '../../types/portal';
 import { MaterialIcon } from '../MaterialIcon';
 
@@ -7,9 +8,12 @@ interface DisruptionCardProps {
 }
 
 export function DisruptionCard({ item }: DisruptionCardProps) {
+  const { t } = useTranslation();
+  const df = t.disruptionFeed;
+
   const badgeText = item.isIllustrativeSample
-    ? `ILLUSTRATIVE SAMPLE · ${item.sourceTypeLabel.toUpperCase()}`
-    : item.sourceTypeLabel.toUpperCase();
+    ? `${df.sampleBadgePrefix} · ${item.sourceTypeLabel}`
+    : item.sourceTypeLabel;
 
   return (
     <article className="bg-surface border border-outline-subtle rounded-lg p-gutter-md md:p-gutter-lg flex flex-col justify-between gap-gutter-md">
@@ -33,11 +37,11 @@ export function DisruptionCard({ item }: DisruptionCardProps) {
 
         <div className="mt-gutter-sm flex flex-wrap items-center gap-x-gutter-md gap-y-1 text-body-sm text-on-surface-variant">
           <span>
-            <strong className="font-label text-on-surface">Portal:</strong>{' '}
+            <strong className="font-label text-on-surface">{df.portalLabel}:</strong>{' '}
             {item.portal}
           </span>
           <span>
-            <strong className="font-label text-on-surface">Source:</strong>{' '}
+            <strong className="font-label text-on-surface">{df.sourceLabel}:</strong>{' '}
             {item.sourceName}
           </span>
         </div>
@@ -48,7 +52,7 @@ export function DisruptionCard({ item }: DisruptionCardProps) {
           to={`/workspace?q=${encodeURIComponent(item.workspaceQuery)}`}
           className="font-label text-label-md text-on-surface-variant hover:text-on-surface transition-colors duration-state-change"
         >
-          Open in Workspace
+          {df.openInWorkspace}
         </Link>
         <a
           href={item.originalSourceUrl}
@@ -56,7 +60,7 @@ export function DisruptionCard({ item }: DisruptionCardProps) {
           rel="noopener noreferrer"
           className="inline-flex items-center gap-1 text-primary hover:text-primary-hover font-label text-label-lg"
         >
-          <span>Original Source</span>
+          <span>{df.originalSource}</span>
           <MaterialIcon name="arrow_outward" className="text-[16px]" />
         </a>
       </div>

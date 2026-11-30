@@ -6,17 +6,19 @@ import { ExploreServicesSection } from '../components/landing/ExploreServicesSec
 import { GuidancePreviewSection } from '../components/landing/GuidancePreviewSection';
 import { HeroSection } from '../components/landing/HeroSection';
 import { HowItWorksSection } from '../components/landing/HowItWorksSection';
+import { NearbyServicesSection } from '../components/landing/NearbyServicesSection';
 import { PortalHealthSection } from '../components/landing/PortalHealthSection';
 import { ServiceDiscoverySection } from '../components/landing/ServiceDiscoverySection';
 import { SiteFooter } from '../components/SiteFooter';
 import { SiteHeader } from '../components/SiteHeader';
+import { useTranslation } from '../i18n/LanguageContext';
 import { fetchRescuePlan, RescueApiError } from '../services/rescueApi';
-import type { DetectedLanguage, SiteLanguage } from '../types/portal';
+import type { DetectedLanguage, InputModality } from '../types/portal';
 
 const SECTION_IDS = ['home', 'services', 'how-it-works', 'portal-health', 'about'];
 
 export function LandingPage() {
-  const [siteLanguage, setSiteLanguage] = useState<SiteLanguage>('en');
+  const { t, fontClass } = useTranslation();
   const [heroQuery, setHeroQuery] = useState('');
   const [activeSection, setActiveSection] = useState('home');
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -25,10 +27,13 @@ export function LandingPage() {
   const navigate = useNavigate();
 
   useEffect(() => {
-    document.title = 'PortalRescue AI — Clear Guidance for Public-Service Portals';
-  }, []);
+    if (typeof document !== 'undefined') {
+      document.title = `${t.common.brandName} — ${t.nav.home}`;
+    }
+  }, [t.common.brandName, t.nav.home]);
 
   useEffect(() => {
+    if (typeof IntersectionObserver === 'undefined') return;
     const observer = new IntersectionObserver(
       (entries) => {
         const visible = entries.find((entry) => entry.isIntersecting);
@@ -49,7 +54,8 @@ export function LandingPage() {
 
   const handleSubmitQuery = async (
     query: string,
-    detectedLang: DetectedLanguage
+    detectedLang: DetectedLanguage,
+    inputMode: InputModality = 'typed'
   ) => {
     setIsSubmitting(true);
     setApiError(null);
@@ -62,13 +68,15 @@ export function LandingPage() {
 
       navigate(
         `/workspace?q=${encodeURIComponent(query)}&lang=${encodeURIComponent(detectedLang)}`,
-        { state: { rescueResponse } }
+        { state: { rescueResponse, inputMode } }
       );
     } catch (err) {
       if (err instanceof RescueApiError) {
-        setApiError(err.message);
+        setApiError(
+          err.errorKind === 'network' ? t.errors.backendUnreachable : err.message
+        );
       } else {
-        setApiError('An unexpected error occurred while contacting the backend.');
+        setApiError(t.errors.unexpectedError);
       }
     } finally {
       setIsSubmitting(false);
@@ -76,16 +84,11 @@ export function LandingPage() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-surface">
-      <SiteHeader
-        language={siteLanguage}
-        onLanguageChange={setSiteLanguage}
-        activeSection={activeSection}
-      />
+    <div className={`min-h-screen flex flex-col bg-surface ${fontClass}`}>
+      <SiteHeader activeSection={activeSection} />
 
       <main className="flex-1">
         <HeroSection
-          language={siteLanguage}
           query={heroQuery}
           onQueryChange={setHeroQuery}
           onSubmitQuery={handleSubmitQuery}
@@ -106,6 +109,8 @@ export function LandingPage() {
         <DisruptionFeedSection />
 
         <ExploreServicesSection />
+
+        <NearbyServicesSection />
 
         <AboutSection />
       </main>

@@ -18,6 +18,7 @@ def test_rescue_nsp_sample_returns_preview_demo_mode() -> None:
         json={
             "question": "NSP mein face authentication error 904 aa raha hai. Kya karun?",
             "language": "hinglish",
+            "demo_mode": True,
         },
     )
     assert response.status_code == 200
@@ -38,7 +39,10 @@ def test_rescue_nsp_sample_returns_preview_demo_mode() -> None:
 def test_rescue_custom_query_does_not_fabricate_verified_steps() -> None:
     response = client.post(
         "/api/rescue",
-        json={"question": "Driving licence renewal process online kya hai?"},
+        json={
+            "question": "Driving licence renewal process online kya hai?",
+            "demo_mode": True,
+        },
     )
     assert response.status_code == 200
     data = response.json()
@@ -64,7 +68,10 @@ def test_rescue_rejects_empty_or_whitespace_question() -> None:
 def test_rescue_language_optional_and_hindi_detection() -> None:
     response = client.post(
         "/api/rescue",
-        json={"question": "एनएसपी में फेस ऑथेंटिकेशन error 904 आ रहा है"},
+        json={
+            "question": "एनएसपी में फेस ऑथेंटिकेशन error 904 आ रहा है",
+            "demo_mode": True,
+        },
     )
     assert response.status_code == 200
     data = response.json()

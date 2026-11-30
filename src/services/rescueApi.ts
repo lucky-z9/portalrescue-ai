@@ -3,18 +3,23 @@ import type {
   RescueApiResponse,
   WorkspaceStateContent,
 } from '../types/portal';
+import { resolveApiBaseUrl } from './apiConfig';
 
-const API_BASE_URL =
-  (import.meta.env.VITE_API_BASE_URL as string | undefined)?.replace(/\/+$/, '') ||
-  'http://localhost:8000';
+const API_BASE_URL = resolveApiBaseUrl();
 
 export class RescueApiError extends Error {
   statusCode?: number;
+  errorKind: 'network' | 'http';
 
-  constructor(message: string, statusCode?: number) {
+  constructor(
+    message: string,
+    statusCode?: number,
+    errorKind: 'network' | 'http' = 'http'
+  ) {
     super(message);
     this.name = 'RescueApiError';
     this.statusCode = statusCode;
+    this.errorKind = errorKind;
   }
 }
 
@@ -32,8 +37,11 @@ export async function fetchRescuePlan(
       body: JSON.stringify(payload),
     });
   } catch {
+    const targetDisplay = API_BASE_URL || 'http://127.0.0.1:8000';
     throw new RescueApiError(
-      `Unable to connect to the PortalRescue AI backend (${API_BASE_URL}). Please ensure the FastAPI server is running.`
+      `Unable to connect to the PortalRescue AI backend (${targetDisplay}). Please ensure the FastAPI server is running.`,
+      undefined,
+      'network'
     );
   }
 
@@ -51,7 +59,7 @@ export async function fetchRescuePlan(
     } catch {
       // Keep default status message when JSON body is unavailable.
     }
-    throw new RescueApiError(errorMessage, response.status);
+    throw new RescueApiError(errorMessage, response.status, 'http');
   }
 
   return (await response.json()) as RescueApiResponse;
@@ -64,6 +72,10 @@ export function mapApiResponseToWorkspaceContent(
     RescueApiResponse['verification_status'],
     { icon: string; classes: string }
   > = {
+    supported: {
+      icon: 'verified',
+      classes: 'bg-success-container text-on-success-container',
+    },
     preview: {
       icon: 'visibility',
       classes: 'bg-primary-container text-on-primary-container',
@@ -86,6 +98,22 @@ export function mapApiResponseToWorkspaceContent(
 
   return {
     state: api.verification_status,
+    mode:
+      api.mode ??
+      (api.demo_mode
+        ? 'demo'
+        : api.evidence_only
+        ? 'live_evidence_only'
+        : 'live_ai'),
+    demoMode: api.demo_mode,
+    geminiEnabled: Boolean(api.gemini_enabled),
+    evidenceOnly: Boolean(api.evidence_only),
+    aiStatusNotice: api.ai_status_notice ?? null,
+    detectedPortal: api.detected_portal ?? null,
+    detectedErrorCode: api.detected_error_code ?? null,
+    evidenceStatus: api.evidence_status ?? null,
+    limitations: api.limitations ?? [],
+    evidenceBundle: api.evidence_bundle ?? null,
     label: api.verification_label,
     badgeText: api.verification_label,
     badgeIcon: badge.icon,
@@ -115,6 +143,14 @@ export function mapApiResponseToWorkspaceContent(
       url: src.url,
       meta: src.meta,
       mobileMeta: src.mobile_meta,
+      evidenceType: src.evidence_type ?? null,
+      extractionStatus: src.extraction_status ?? null,
+      snippet: src.snippet ?? null,
+      extractedContent: src.extracted_content ?? null,
+      publicationDate: src.publication_date ?? null,
+      headings: src.headings ?? [],
+      instructions: src.instructions ?? [],
+      failureReason: src.failure_reason ?? null,
     })),
   };
 }

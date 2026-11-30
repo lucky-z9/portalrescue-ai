@@ -1,14 +1,11 @@
 import { Link } from 'react-router-dom';
-import type {
-  DetectedLanguage,
-  WorkspaceVerificationState,
-} from '../../types/portal';
-import { getResponseLanguageLabel } from '../../utils/language';
+import { useTranslation } from '../../i18n/LanguageContext';
+import type { WorkspaceVerificationState } from '../../types/portal';
 import { BrandMark } from '../BrandMark';
+import { LanguageSelector } from '../LanguageSelector';
 import { MaterialIcon } from '../MaterialIcon';
 
 interface WorkspaceHeaderProps {
-  detectedLanguage: DetectedLanguage;
   activeState: WorkspaceVerificationState;
   isEmptySession: boolean;
   onSelectState: (state: WorkspaceVerificationState) => void;
@@ -17,16 +14,7 @@ interface WorkspaceHeaderProps {
   onMobileTabChange: (tab: 'plan' | 'chat') => void;
 }
 
-const PREVIEW_STATES: { id: WorkspaceVerificationState; label: string }[] = [
-  { id: 'preview', label: 'Preview' },
-  { id: 'partial', label: 'Partially Confirmed' },
-  { id: 'unconfirmed', label: 'Not Confirmed' },
-  { id: 'processing', label: 'Processing' },
-  { id: 'error', label: 'API Error' },
-];
-
 export function WorkspaceHeader({
-  detectedLanguage,
   activeState,
   isEmptySession,
   onSelectState,
@@ -34,8 +22,22 @@ export function WorkspaceHeader({
   mobileTab,
   onMobileTabChange,
 }: WorkspaceHeaderProps) {
+  const { t, fontClass } = useTranslation();
+  const h = t.workspace.header;
+  const labels = t.workspace.stateLabels;
+
+  const previewStates: { id: WorkspaceVerificationState; label: string }[] = [
+    { id: 'preview', label: labels.preview },
+    { id: 'partial', label: labels.partial },
+    { id: 'unconfirmed', label: labels.unconfirmed },
+    { id: 'processing', label: labels.processing },
+    { id: 'error', label: labels.error },
+  ];
+
   return (
-    <header className="sticky top-0 z-40 bg-surface border-b border-outline-subtle">
+    <header
+      className={`sticky top-0 z-40 bg-surface border-b border-outline-subtle ${fontClass}`}
+    >
       {/* Desktop Header */}
       <div className="hidden md:flex max-w-7xl mx-auto px-gutter-lg h-16 items-center justify-between gap-gutter-md">
         <div className="flex items-center gap-gutter-md shrink-0">
@@ -44,7 +46,7 @@ export function WorkspaceHeader({
             className="inline-flex items-center gap-gutter-xs text-on-surface-variant hover:text-on-surface font-label text-label-lg"
           >
             <MaterialIcon name="arrow_back" className="text-[18px]" />
-            <span>Home</span>
+            <span>{h.home}</span>
           </Link>
           <span className="text-outline" aria-hidden="true">
             |
@@ -52,22 +54,24 @@ export function WorkspaceHeader({
           <div className="flex items-center gap-gutter-sm">
             <BrandMark size={26} />
             <span className="font-title text-title-md text-on-surface">
-              Rescue Workspace
+              {h.title}
             </span>
           </div>
         </div>
 
-        {/* Prototype Verification State Switcher */}
+        {/* Language Selector + Prototype Preview State Switcher */}
         <div className="flex items-center gap-gutter-sm overflow-x-auto">
-          <span className="font-label text-label-sm text-on-surface-variant uppercase mr-1 hidden xl:inline shrink-0">
-            Preview State:
+          <LanguageSelector compact id="workspace-desktop-lang" />
+
+          <span className="font-label text-label-sm text-on-surface-variant uppercase ml-1 hidden xl:inline shrink-0">
+            {h.previewStateLabel}
           </span>
           <div
             className="inline-flex items-center rounded border border-outline-subtle bg-surface-subtle p-0.5 gap-0.5"
             role="group"
-            aria-label="Verification state preview"
+            aria-label={h.previewStateLabel}
           >
-            {PREVIEW_STATES.map((item) => {
+            {previewStates.map((item) => {
               const isSelected = !isEmptySession && activeState === item.id;
               return (
                 <button
@@ -95,7 +99,7 @@ export function WorkspaceHeader({
                   : 'text-on-surface-variant hover:text-on-surface'
               }`}
             >
-              Empty
+              {h.emptyBtn}
             </button>
           </div>
         </div>
@@ -103,23 +107,21 @@ export function WorkspaceHeader({
 
       {/* Mobile Header */}
       <div className="md:hidden">
-        <div className="px-gutter-md h-14 flex items-center justify-between gap-gutter-sm">
+        <div className="px-gutter-md h-14 flex items-center justify-between gap-gutter-xs">
           <Link
             to="/"
-            className="inline-flex items-center gap-1 text-on-surface-variant font-label text-label-lg min-h-[44px]"
+            className="inline-flex items-center gap-1 text-on-surface-variant font-label text-label-md min-h-[44px]"
           >
             <MaterialIcon name="arrow_back" className="text-[18px]" />
-            <span>Home</span>
+            <span>{h.home}</span>
           </Link>
-          <span className="font-title text-title-md text-on-surface">
-            Rescue Workspace
+          <span className="font-title text-title-md text-on-surface truncate">
+            {h.title}
           </span>
-          <span className="px-2 py-0.5 rounded bg-secondary text-on-secondary font-label text-label-sm">
-            {getResponseLanguageLabel(detectedLanguage).split(' ')[0]}
-          </span>
+          <LanguageSelector compact id="workspace-mobile-lang" />
         </div>
 
-        {/* Mobile Tab Switcher: Rescue Plan vs Conversation */}
+        {/* Mobile Tab Switcher */}
         <div className="px-gutter-md pb-gutter-sm flex gap-gutter-xs">
           <button
             type="button"
@@ -130,7 +132,7 @@ export function WorkspaceHeader({
                 : 'bg-surface-subtle border border-outline-subtle text-on-surface-variant'
             }`}
           >
-            Rescue Plan
+            {h.mobilePlanTab}
           </button>
           <button
             type="button"
@@ -141,7 +143,7 @@ export function WorkspaceHeader({
                 : 'bg-surface-subtle border border-outline-subtle text-on-surface-variant'
             }`}
           >
-            Conversation
+            {h.mobileChatTab}
           </button>
         </div>
       </div>

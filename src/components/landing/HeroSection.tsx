@@ -1,14 +1,19 @@
 import { useState, type FormEvent, type RefObject } from 'react';
-import { HERO_EXAMPLE_CHIPS, LANDING_COPY } from '../../data/landingData';
-import type { DetectedLanguage, SiteLanguage } from '../../types/portal';
+import { useVoiceRecognition } from '../../hooks/useVoiceRecognition';
+import { useTranslation } from '../../i18n/LanguageContext';
+import type { DetectedLanguage, InputModality } from '../../types/portal';
 import { detectInputLanguage } from '../../utils/language';
 import { MaterialIcon } from '../MaterialIcon';
+import { VoiceInputBar } from '../voice/VoiceInputBar';
 
 interface HeroSectionProps {
-  language: SiteLanguage;
   query: string;
   onQueryChange: (value: string) => void;
-  onSubmitQuery: (query: string, detectedLang: DetectedLanguage) => Promise<void>;
+  onSubmitQuery: (
+    query: string,
+    detectedLang: DetectedLanguage,
+    modality: InputModality
+  ) => Promise<void>;
   isSubmitting: boolean;
   apiError: string | null;
   onClearApiError: () => void;
@@ -16,7 +21,6 @@ interface HeroSectionProps {
 }
 
 export function HeroSection({
-  language,
   query,
   onQueryChange,
   onSubmitQuery,
@@ -26,11 +30,28 @@ export function HeroSection({
   inputRef,
 }: HeroSectionProps) {
   const [emptyError, setEmptyError] = useState(false);
-  const [voiceNoticeOpen, setVoiceNoticeOpen] = useState(false);
 
-  const copy = LANDING_COPY[language].hero;
-  const detection = detectInputLanguage(query);
-  const isHindi = language === 'hi';
+  const { language, t, fontClass } = useTranslation();
+  const copy = t.hero;
+  const v = t.voice;
+  const detection = detectInputLanguage(query, t, language);
+
+  const {
+    voiceState,
+    speechLocale,
+    onDeviceAvailable,
+    transcript,
+    interimTranscript,
+    errorCategory,
+    startListening,
+    stopListening,
+    cancelListening,
+    setTranscript,
+    markSubmitting,
+    resetVoiceInput,
+  } = useVoiceRecognition({ language });
+
+  const showVoicePanel = voiceState !== 'ready';
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
@@ -41,13 +62,28 @@ export function HeroSection({
       return;
     }
     setEmptyError(false);
-    await onSubmitQuery(trimmed, detection.code);
+    resetVoiceInput();
+    await onSubmitQuery(trimmed, detection.code, 'typed');
+  };
+
+  const handleSubmitVoiceTranscript = async () => {
+    const trimmed = transcript.trim();
+    if (!trimmed) return;
+    setEmptyError(false);
+    onClearApiError();
+    markSubmitting();
+    const voiceDetection = detectInputLanguage(trimmed, t, language);
+    try {
+      await onSubmitQuery(trimmed, voiceDetection.code, 'voice');
+    } finally {
+      resetVoiceInput();
+    }
   };
 
   const handleChipClick = (chipQuery: string) => {
     setEmptyError(false);
-    setVoiceNoticeOpen(false);
     onClearApiError();
+    cancelListening();
     onQueryChange(chipQuery);
     inputRef.current?.focus();
   };
@@ -55,7 +91,7 @@ export function HeroSection({
   return (
     <section
       id="home"
-      className="bg-surface px-gutter-md py-8 md:px-0 md:pt-16 md:pb-20 border-b border-outline-subtle"
+      className={`bg-surface px-gutter-md py-8 md:px-0 md:pt-16 md:pb-20 border-b border-outline-subtle ${fontClass}`}
     >
       <div className="max-w-4xl mx-auto md:px-gutter-lg md:text-center">
         {/* Language support pill */}
@@ -70,33 +106,34 @@ export function HeroSection({
         </div>
 
         {/* Heading & Subcopy */}
-        <h1
-          className={`font-display text-display-lg-mobile md:text-display-lg text-on-surface text-balance mb-gutter-sm md:mb-gutter-md ${
-            isHindi ? 'font-hi' : ''
-          }`}
-        >
+        <h1 className="font-display text-display-lg-mobile md:text-display-lg text-on-surface text-balance mb-gutter-sm md:mb-gutter-md">
           {copy.heading}
         </h1>
-        <p
-          className={`font-body text-body-md md:text-body-lg text-on-surface-variant text-pretty max-w-2xl md:mx-auto mb-gutter-lg md:mb-gutter-xl ${
-            isHindi ? 'font-hi' : ''
-          }`}
-        >
+        <p className="font-body text-body-md md:text-body-lg text-on-surface-variant text-pretty max-w-2xl md:mx-auto mb-gutter-lg md:mb-gutter-xl">
           {copy.subcopy}
         </p>
 
-        {/* Main Search Form */}
+        {/* Single Clear Primary Problem-Input Box */}
         <form
           onSubmit={handleSubmit}
           className="bg-surface border border-outline rounded-lg md:rounded-xl p-gutter-md shadow-sm text-left mb-gutter-md md:mb-gutter-lg"
         >
           <div className="flex flex-col gap-gutter-sm md:gap-gutter-md">
+            <label
+              htmlFor="hero-problem-input"
+              className="font-label text-label-sm text-on-surface-variant flex items-center gap-1.5"
+            >
+              <MaterialIcon name="edit_note" className="text-[17px] text-primary" />
+              <span>{copy.inputLabel}</span>
+            </label>
+
             <div className="flex items-start gap-gutter-sm">
               <MaterialIcon
                 name="search"
-                className="hidden md:inline-block text-[22px] text-primary mt-2.5 ml-1"
+                className="hidden md:inline-block text-[22px] text-primary mt-2 ml-1"
               />
               <textarea
+                id="hero-problem-input"
                 ref={inputRef}
                 rows={3}
                 value={query}
@@ -111,8 +148,8 @@ export function HeroSection({
                   }
                 }}
                 placeholder={copy.placeholder}
-                aria-label="Describe your government portal problem"
-                className="w-full border-0 bg-transparent p-0 md:p-2 text-body-md md:text-body-lg text-on-surface placeholder:text-on-surface-variant focus:ring-0 resize-none md:min-h-[64px] disabled:opacity-60"
+                aria-label={copy.inputLabel}
+                className="w-full border-0 bg-transparent p-0 md:p-1 text-body-md md:text-body-lg text-on-surface placeholder:text-on-surface-variant focus:ring-0 resize-none md:min-h-[64px] disabled:opacity-60"
               />
             </div>
 
@@ -140,29 +177,30 @@ export function HeroSection({
                   disabled={isSubmitting}
                   className="px-3 py-1 rounded bg-surface border border-outline text-on-surface hover:bg-surface-subtle font-label text-label-md transition-colors duration-state-change"
                 >
-                  Retry
+                  {t.common.retry}
                 </button>
               </div>
             )}
 
-            {voiceNoticeOpen && (
-              <div
-                role="status"
-                className="px-3 py-2 rounded bg-secondary text-on-secondary font-body text-body-sm flex items-center justify-between gap-gutter-sm"
-              >
-                <span className="flex items-center gap-gutter-xs">
-                  <MaterialIcon name="mic" className="text-[16px] text-primary shrink-0" />
-                  <span>{copy.voicePlannedNotice}</span>
-                </span>
-                <button
-                  type="button"
-                  onClick={() => setVoiceNoticeOpen(false)}
-                  aria-label="Dismiss voice input notice"
-                  className="text-on-surface-variant hover:text-on-surface"
-                >
-                  <MaterialIcon name="close" className="text-[16px]" />
-                </button>
-              </div>
+            {showVoicePanel && (
+              <VoiceInputBar
+                voiceState={voiceState}
+                speechLocale={speechLocale}
+                onDeviceAvailable={onDeviceAvailable}
+                transcript={transcript}
+                interimTranscript={interimTranscript}
+                errorCategory={errorCategory}
+                isSubmitting={isSubmitting}
+                onStartListening={() => void startListening()}
+                onStopListening={stopListening}
+                onCancelListening={cancelListening}
+                onTranscriptChange={setTranscript}
+                onSubmitVoice={() => void handleSubmitVoiceTranscript()}
+                onFallbackToTyped={() => {
+                  cancelListening();
+                  inputRef.current?.focus();
+                }}
+              />
             )}
 
             {/* Desktop Controls Bar */}
@@ -181,18 +219,33 @@ export function HeroSection({
               <div className="flex items-center gap-gutter-sm ml-auto">
                 <button
                   type="button"
-                  onClick={() => setVoiceNoticeOpen((prev) => !prev)}
-                  aria-label="Voice input coming soon"
-                  title="Voice input (planned)"
-                  className="inline-flex items-center justify-center w-10 h-10 rounded border border-outline-subtle bg-surface text-on-surface-variant hover:text-on-surface hover:bg-surface-subtle transition-colors duration-state-change"
+                  disabled={isSubmitting}
+                  onClick={() =>
+                    voiceState === 'listening'
+                      ? stopListening()
+                      : void startListening()
+                  }
+                  aria-label={v.micStartAria}
+                  aria-pressed={voiceState === 'listening'}
+                  className={`inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded border transition-colors duration-state-change min-h-[42px] disabled:opacity-60 ${
+                    voiceState === 'listening'
+                      ? 'border-primary bg-primary-container text-on-primary-container'
+                      : 'border-outline-subtle bg-surface-subtle text-on-surface hover:bg-surface'
+                  }`}
                 >
-                  <MaterialIcon name="mic" className="text-[20px]" />
+                  <MaterialIcon
+                    name={voiceState === 'listening' ? 'stop' : 'mic'}
+                    className="text-[18px] text-primary"
+                  />
+                  <span className="font-label text-label-md">
+                    {voiceState === 'listening' ? v.micStopBtn : v.micStartBtn}
+                  </span>
                 </button>
 
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="inline-flex items-center justify-center gap-gutter-sm px-5 py-2.5 rounded bg-primary text-on-primary hover:bg-primary-hover disabled:opacity-60 transition-colors duration-state-change"
+                  className="inline-flex items-center justify-center gap-gutter-sm px-5 py-2.5 rounded bg-primary text-on-primary hover:bg-primary-hover disabled:opacity-60 transition-colors duration-state-change min-h-[42px]"
                 >
                   <span className="font-label text-label-lg">
                     {isSubmitting ? copy.submittingBtn : copy.submitBtn}
@@ -210,11 +263,27 @@ export function HeroSection({
               <div className="flex items-center justify-between gap-gutter-sm pt-gutter-sm border-t border-outline-subtle">
                 <button
                   type="button"
-                  onClick={() => setVoiceNoticeOpen((prev) => !prev)}
-                  aria-label="Voice input coming soon"
-                  className="inline-flex items-center justify-center w-11 h-11 rounded border border-outline-subtle bg-surface-subtle text-on-surface-variant"
+                  disabled={isSubmitting}
+                  onClick={() =>
+                    voiceState === 'listening'
+                      ? stopListening()
+                      : void startListening()
+                  }
+                  aria-label={v.micStartAria}
+                  aria-pressed={voiceState === 'listening'}
+                  className={`inline-flex items-center justify-center gap-1.5 px-3 rounded border min-h-[44px] disabled:opacity-60 ${
+                    voiceState === 'listening'
+                      ? 'border-primary bg-primary-container text-on-primary-container'
+                      : 'border-outline-subtle bg-surface-subtle text-on-surface'
+                  }`}
                 >
-                  <MaterialIcon name="mic" className="text-[20px]" />
+                  <MaterialIcon
+                    name={voiceState === 'listening' ? 'stop' : 'mic'}
+                    className="text-[18px] text-primary"
+                  />
+                  <span className="font-label text-label-md">
+                    {voiceState === 'listening' ? v.micStopBtn : v.micStartBtn}
+                  </span>
                 </button>
                 <button
                   type="submit"
@@ -236,6 +305,13 @@ export function HeroSection({
                 <span>{copy.safetyNote}</span>
               </p>
             </div>
+
+            {/* Pre-recording voice privacy & mode disclosure */}
+            {!showVoicePanel && (
+              <p className="font-body text-body-sm text-on-surface-variant">
+                {v.privacyDisclosure}
+              </p>
+            )}
           </div>
         </form>
 
@@ -244,13 +320,13 @@ export function HeroSection({
           <span className="hidden md:inline font-label text-label-md text-on-surface-variant mr-1">
             {copy.tryAsking}
           </span>
-          {HERO_EXAMPLE_CHIPS.map((chip, idx) => (
+          {copy.chips.map((chip, idx) => (
             <button
               key={chip.id}
               type="button"
               onClick={() => handleChipClick(chip.query)}
-              className={`px-3 py-1.5 rounded-full bg-surface-subtle border border-outline-subtle hover:border-primary text-on-surface font-body text-body-sm transition-colors duration-state-change ${
-                idx === 3 ? 'hidden md:inline-flex' : 'inline-flex'
+              className={`px-3 py-1.5 rounded-full bg-surface-subtle border border-outline-subtle hover:border-primary text-on-surface font-body text-body-sm transition-colors duration-state-change min-h-[36px] ${
+                idx === 3 ? 'hidden md:inline-flex items-center' : 'inline-flex items-center'
               }`}
             >
               <span className="md:hidden">{chip.mobileLabel}</span>

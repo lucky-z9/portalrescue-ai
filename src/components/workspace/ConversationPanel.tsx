@@ -1,14 +1,17 @@
 import { useEffect, useRef, useState, type FormEvent, type RefObject } from 'react';
-import type { ChatMessage, DetectedLanguage } from '../../types/portal';
+import { useVoiceRecognition } from '../../hooks/useVoiceRecognition';
+import { useTranslation } from '../../i18n/LanguageContext';
+import type { ChatMessage, DetectedLanguage, InputModality } from '../../types/portal';
 import { getResponseLanguageLabel } from '../../utils/language';
 import { MaterialIcon } from '../MaterialIcon';
+import { VoiceInputBar } from '../voice/VoiceInputBar';
 
 interface ConversationPanelProps {
   messages: ChatMessage[];
   detectedLanguage: DetectedLanguage;
   responseLanguage: DetectedLanguage;
   onResponseLanguageChange: (lang: DetectedLanguage) => void;
-  onSendMessage: (text: string) => void;
+  onSendMessage: (text: string, modality: InputModality) => void;
   isSending: boolean;
   inputRef: RefObject<HTMLInputElement | null>;
   populatedQuestion?: string;
@@ -24,9 +27,30 @@ export function ConversationPanel({
   inputRef,
   populatedQuestion,
 }: ConversationPanelProps) {
+  const { language, t, fontClass } = useTranslation();
+  const cp = t.workspace.conversation;
+  const v = t.voice;
+
   const [draft, setDraft] = useState('');
   const [emptyDraftNotice, setEmptyDraftNotice] = useState(false);
   const scrollEndRef = useRef<HTMLDivElement>(null);
+
+  const {
+    voiceState,
+    speechLocale,
+    onDeviceAvailable,
+    transcript,
+    interimTranscript,
+    errorCategory,
+    startListening,
+    stopListening,
+    cancelListening,
+    setTranscript,
+    markSubmitting,
+    resetVoiceInput,
+  } = useVoiceRecognition({ language });
+
+  const showVoicePanel = voiceState !== 'ready';
 
   useEffect(() => {
     if (populatedQuestion !== undefined) {
@@ -38,7 +62,7 @@ export function ConversationPanel({
   }, [populatedQuestion]);
 
   useEffect(() => {
-    scrollEndRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    scrollEndRef.current?.scrollIntoView?.({ behavior: 'smooth', block: 'nearest' });
   }, [messages.length, isSending]);
 
   const handleSubmit = (e: FormEvent) => {
@@ -50,36 +74,46 @@ export function ConversationPanel({
       return;
     }
     setEmptyDraftNotice(false);
-    onSendMessage(trimmed);
+    resetVoiceInput();
+    onSendMessage(trimmed, 'typed');
     setDraft('');
+  };
+
+  const handleSubmitVoice = () => {
+    const trimmed = transcript.trim();
+    if (!trimmed) return;
+    setEmptyDraftNotice(false);
+    markSubmitting();
+    onSendMessage(trimmed, 'voice');
+    resetVoiceInput();
   };
 
   return (
     <section
-      aria-label="User Conversation"
-      className="bg-surface border border-outline-subtle rounded-lg flex flex-col justify-between md:min-h-[680px]"
+      aria-label={cp.heading}
+      className={`bg-surface border border-outline-subtle rounded-lg flex flex-col justify-between md:min-h-[680px] ${fontClass}`}
     >
       {/* Panel Header */}
       <div className="p-gutter-md md:p-gutter-lg border-b border-outline-subtle flex items-center justify-between gap-gutter-sm">
         <div>
           <h1 className="font-title text-title-md md:text-title-lg text-on-surface">
-            Your Problem &amp; Follow-ups
+            {cp.heading}
           </h1>
           <span className="font-body text-body-sm text-on-surface-variant">
-            Detected language: {getResponseLanguageLabel(detectedLanguage)}
+            {cp.detectedLanguageLabel}: {getResponseLanguageLabel(detectedLanguage, t)}
           </span>
         </div>
         <select
-          aria-label="Response language"
+          aria-label={cp.responseLanguageLabel}
           value={responseLanguage}
           onChange={(e) =>
             onResponseLanguageChange(e.target.value as DetectedLanguage)
           }
           className="rounded border border-outline-subtle bg-surface-subtle px-2.5 py-1.5 font-label text-label-md text-on-surface focus:border-primary focus:ring-0"
         >
-          <option value="hinglish">Hinglish</option>
-          <option value="en">English</option>
-          <option value="hi">हिंदी (Hindi)</option>
+          <option value="hinglish">{cp.responseLangOptions.hinglish}</option>
+          <option value="en">{cp.responseLangOptions.en}</option>
+          <option value="hi">{cp.responseLangOptions.hi}</option>
         </select>
       </div>
 
@@ -92,10 +126,10 @@ export function ConversationPanel({
               className="text-[28px] text-on-surface-variant mb-gutter-xs"
             />
             <p className="font-title text-title-md text-on-surface mb-1">
-              No active conversation
+              {cp.emptyHeading}
             </p>
             <p className="font-body text-body-sm text-on-surface-variant">
-              Type your government portal question below to start a prototype session.
+              {cp.emptySubcopy}
             </p>
           </div>
         ) : (
@@ -131,54 +165,106 @@ export function ConversationPanel({
         {isSending && (
           <div className="bg-surface-subtle border border-outline-subtle rounded-lg p-gutter-sm md:p-gutter-md flex items-center gap-gutter-sm text-on-surface-variant">
             <MaterialIcon name="hourglass_top" className="text-[18px] text-primary" />
-            <span className="font-body text-body-sm">
-              Processing your message in prototype preview...
-            </span>
+            <span className="font-body text-body-sm">{cp.processingMessage}</span>
           </div>
         )}
         <div ref={scrollEndRef} />
       </div>
 
-      {/* Follow-up Input */}
+      {/* Follow-up Input & Voice Panel */}
       <form
         onSubmit={handleSubmit}
-        className="p-gutter-sm md:p-gutter-md border-t border-outline-subtle bg-surface-subtle rounded-b-lg"
+        className="p-gutter-sm md:p-gutter-md border-t border-outline-subtle bg-surface-subtle rounded-b-lg flex flex-col gap-gutter-sm"
       >
-        <label htmlFor="followup-input" className="sr-only">
-          Ask a follow-up question
-        </label>
-        <div className="flex items-center gap-gutter-sm">
-          <input
-            ref={inputRef}
-            id="followup-input"
-            type="text"
-            value={draft}
-            onChange={(e) => {
-              setDraft(e.target.value);
-              if (emptyDraftNotice && e.target.value.trim()) {
-                setEmptyDraftNotice(false);
-              }
+        {showVoicePanel && (
+          <VoiceInputBar
+            voiceState={voiceState}
+            speechLocale={speechLocale}
+            onDeviceAvailable={onDeviceAvailable}
+            transcript={transcript}
+            interimTranscript={interimTranscript}
+            errorCategory={errorCategory}
+            isSubmitting={isSending}
+            onStartListening={() => void startListening()}
+            onStopListening={stopListening}
+            onCancelListening={cancelListening}
+            onTranscriptChange={setTranscript}
+            onSubmitVoice={handleSubmitVoice}
+            onFallbackToTyped={() => {
+              cancelListening();
+              inputRef.current?.focus();
             }}
-            placeholder="Ask a follow-up in Hindi, Hinglish, or English..."
-            className="flex-1 rounded border border-outline bg-surface px-3 md:px-3.5 py-2 md:py-2.5 text-body-md text-on-surface placeholder:text-on-surface-variant focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none min-h-[44px]"
           />
-          <button
-            type="submit"
-            disabled={isSending}
-            className="inline-flex items-center justify-center gap-gutter-xs px-4 py-2.5 rounded bg-primary text-on-primary hover:bg-primary-hover disabled:opacity-60 transition-colors duration-state-change min-h-[44px]"
+        )}
+
+        <div>
+          <label
+            htmlFor="followup-input"
+            className="block font-label text-label-sm text-on-surface-variant mb-1.5"
           >
-            <span className="font-label text-label-lg">Send</span>
-            <MaterialIcon name="send" className="hidden md:inline-block text-[18px]" />
-          </button>
+            {cp.inputLabel}
+          </label>
+          <div className="flex flex-wrap sm:flex-nowrap items-center gap-gutter-xs sm:gap-gutter-sm">
+            <input
+              ref={inputRef}
+              id="followup-input"
+              type="text"
+              value={draft}
+              onChange={(e) => {
+                setDraft(e.target.value);
+                if (emptyDraftNotice && e.target.value.trim()) {
+                  setEmptyDraftNotice(false);
+                }
+              }}
+              placeholder={cp.placeholder}
+              className="w-full sm:flex-1 rounded border border-outline bg-surface px-3 md:px-3.5 py-2 md:py-2.5 text-body-md text-on-surface placeholder:text-on-surface-variant focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none min-h-[44px]"
+            />
+            <button
+              type="button"
+              disabled={isSending}
+              onClick={() =>
+                voiceState === 'listening' ? stopListening() : void startListening()
+              }
+              aria-label={v.micStartAria}
+              aria-pressed={voiceState === 'listening'}
+              className={`inline-flex items-center justify-center gap-1 px-3 py-2.5 rounded border transition-colors duration-state-change min-h-[44px] disabled:opacity-60 ${
+                voiceState === 'listening'
+                  ? 'border-primary bg-primary-container text-on-primary-container'
+                  : 'border-outline-subtle bg-surface text-on-surface hover:bg-surface-container'
+              }`}
+            >
+              <MaterialIcon
+                name={voiceState === 'listening' ? 'stop' : 'mic'}
+                className="text-[18px] text-primary"
+              />
+              <span className="font-label text-label-md">
+                {voiceState === 'listening' ? v.micStopBtn : v.micStartBtn}
+              </span>
+            </button>
+            <button
+              type="submit"
+              disabled={isSending}
+              className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-gutter-xs px-4 py-2.5 rounded bg-primary text-on-primary hover:bg-primary-hover disabled:opacity-60 transition-colors duration-state-change min-h-[44px]"
+            >
+              <span className="font-label text-label-lg">{cp.sendBtn}</span>
+              <MaterialIcon name="send" className="hidden md:inline-block text-[18px]" />
+            </button>
+          </div>
         </div>
+
         {emptyDraftNotice && (
-          <p className="font-body text-body-sm text-warning mt-1.5">
-            Please enter a question or follow-up message before sending.
+          <p className="font-body text-body-sm text-warning">{cp.emptyDraftNotice}</p>
+        )}
+
+        {!showVoicePanel && (
+          <p className="font-body text-body-sm text-on-surface-variant">
+            {v.privacyDisclosure}
           </p>
         )}
-        <p className="font-body text-body-sm text-on-surface-variant mt-2 flex items-center gap-1">
+
+        <p className="font-body text-body-sm text-on-surface-variant flex items-center gap-1">
           <MaterialIcon name="shield_lock" className="text-[15px] text-warning shrink-0" />
-          <span>Never share your Aadhaar number, OTP, or password.</span>
+          <span>{cp.safetyNote}</span>
         </p>
       </form>
     </section>

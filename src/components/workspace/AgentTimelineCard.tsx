@@ -1,4 +1,4 @@
-import { MOBILE_AGENT_SUMMARY_LINES } from '../../data/workspaceData';
+import { useTranslation } from '../../i18n/LanguageContext';
 import type { AgentTimelineStep, TimelineStepStatus } from '../../types/portal';
 import { MaterialIcon } from '../MaterialIcon';
 
@@ -6,6 +6,7 @@ interface AgentTimelineCardProps {
   steps: AgentTimelineStep[];
   timestampLabel: string;
   isCustomUnconnectedQuery: boolean;
+  isLiveMode?: boolean;
 }
 
 const STEP_ICON_MAP: Record<
@@ -22,16 +23,21 @@ export function AgentTimelineCard({
   steps,
   timestampLabel,
   isCustomUnconnectedQuery,
+  isLiveMode = false,
 }: AgentTimelineCardProps) {
+  const { t, fontClass } = useTranslation();
+  const tl = t.workspace.timeline;
   const completedCount = steps.filter((s) => s.status === 'done').length;
 
   return (
     <>
       {/* Desktop Timeline Card */}
-      <article className="hidden md:block bg-surface border border-outline-subtle rounded-lg p-gutter-lg">
+      <article
+        className={`hidden md:block bg-surface border border-outline-subtle rounded-lg p-gutter-lg ${fontClass}`}
+      >
         <div className="flex items-center justify-between gap-gutter-md mb-gutter-md">
           <h2 className="font-title text-title-lg text-on-surface">
-            Live Agent Activity &amp; Verification
+            {tl.heading}
           </h2>
           <span className="font-mono text-mono-sm text-on-surface-variant">
             {timestampLabel}
@@ -71,19 +77,23 @@ export function AgentTimelineCard({
       </article>
 
       {/* Mobile Compact Collapsible Summary */}
-      <details className="md:hidden bg-surface border border-outline-subtle rounded-lg p-gutter-md">
+      <details
+        className={`md:hidden bg-surface border border-outline-subtle rounded-lg p-gutter-md ${fontClass}`}
+      >
         <summary className="flex items-center justify-between cursor-pointer font-label text-label-lg text-on-surface list-none">
           <span className="inline-flex items-center gap-gutter-xs">
             <MaterialIcon
-              name={isCustomUnconnectedQuery ? 'info' : 'check_circle'}
+              name={isLiveMode ? 'check_circle' : isCustomUnconnectedQuery ? 'info' : 'check_circle'}
               className={`text-[18px] ${
-                isCustomUnconnectedQuery ? 'text-warning' : 'text-success'
+                isLiveMode ? 'text-primary' : isCustomUnconnectedQuery ? 'text-warning' : 'text-success'
               }`}
             />
             <span>
-              {isCustomUnconnectedQuery
-                ? 'Live search not connected yet'
-                : `${completedCount} verification steps (${timestampLabel})`}
+              {isLiveMode
+                ? `${completedCount} ${tl.mobileLiveStepsSuffix} (${timestampLabel})`
+                : isCustomUnconnectedQuery
+                ? tl.mobileDemoUnconnected
+                : `${completedCount} ${tl.mobileLiveStepsSuffix} (${timestampLabel})`}
             </span>
           </span>
           <MaterialIcon
@@ -92,13 +102,13 @@ export function AgentTimelineCard({
           />
         </summary>
         <ul className="mt-gutter-sm pt-gutter-sm border-t border-outline-subtle flex flex-col gap-1 text-body-sm text-on-surface-variant">
-          {isCustomUnconnectedQuery
+          {isLiveMode || isCustomUnconnectedQuery
             ? steps.map((s) => (
                 <li key={s.id}>
                   • {s.title}: {s.detail}
                 </li>
               ))
-            : MOBILE_AGENT_SUMMARY_LINES.map((line) => (
+            : tl.mobileDemoSummaryLines.map((line) => (
                 <li key={line}>• {line}</li>
               ))}
         </ul>
