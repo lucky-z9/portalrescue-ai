@@ -183,6 +183,8 @@ def test_api_rescue_preserves_scrapingdog_401_and_403_status_codes(
 
     monkeypatch.setenv("GEMINI_API_KEY", "")
     monkeypatch.setenv("GEMINI_ENABLED", "false")
+    monkeypatch.setenv("OPENROUTER_API_KEY", "")
+    monkeypatch.setenv("OPENROUTER_ENABLED", "false")
 
     async def mocked_search_403(query: str, **kwargs):
         return await search_google(

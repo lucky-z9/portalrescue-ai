@@ -1,3 +1,4 @@
+import re
 from typing import Literal, Optional
 
 from pydantic import BaseModel
@@ -231,6 +232,13 @@ def get_planned_portals() -> list[PortalDefinition]:
     return [p for p in PORTAL_REGISTRY if p.support_tier == "planned"]
 
 
+def _alias_matches(normalized_text: str, alias: str) -> bool:
+    """Use strict word boundaries for short ASCII acronyms like 'nsp', 'otr', or 'rto'."""
+    if alias.isascii() and len(alias) <= 4 and " " not in alias:
+        return bool(re.search(rf"(?<!\w){re.escape(alias)}(?!\w)", normalized_text))
+    return alias in normalized_text
+
+
 def detect_portal_from_text(text: str) -> Optional[PortalDefinition]:
     """
     Match a user question against portal aliases.
@@ -242,6 +250,6 @@ def detect_portal_from_text(text: str) -> Optional[PortalDefinition]:
         return None
 
     for portal in PORTAL_REGISTRY:
-        if any(alias in normalized for alias in portal.aliases):
+        if any(_alias_matches(normalized, alias) for alias in portal.aliases):
             return portal
     return None

@@ -11,7 +11,7 @@ export const INITIAL_PORTAL_HEALTH_ITEMS: PortalHealthItem[] = [
     url: 'https://uidai.gov.in/',
     domain: 'uidai.gov.in',
     http_status: null,
-    status: 'Not Checked',
+    status: 'not_checked',
     checked_at: null,
     response_time_ms: null,
     detail: 'Not checked yet',
@@ -22,7 +22,7 @@ export const INITIAL_PORTAL_HEALTH_ITEMS: PortalHealthItem[] = [
     url: 'https://www.incometax.gov.in/',
     domain: 'www.incometax.gov.in',
     http_status: null,
-    status: 'Not Checked',
+    status: 'not_checked',
     checked_at: null,
     response_time_ms: null,
     detail: 'Not checked yet',
@@ -33,7 +33,7 @@ export const INITIAL_PORTAL_HEALTH_ITEMS: PortalHealthItem[] = [
     url: 'https://scholarships.gov.in/',
     domain: 'scholarships.gov.in',
     http_status: null,
-    status: 'Not Checked',
+    status: 'not_checked',
     checked_at: null,
     response_time_ms: null,
     detail: 'Not checked yet',
@@ -44,7 +44,29 @@ export const INITIAL_PORTAL_HEALTH_ITEMS: PortalHealthItem[] = [
     url: 'https://web.umang.gov.in/',
     domain: 'web.umang.gov.in',
     http_status: null,
-    status: 'Not Checked',
+    status: 'not_checked',
+    checked_at: null,
+    response_time_ms: null,
+    detail: 'Not checked yet',
+  },
+  {
+    id: 'parivahan',
+    name: 'Parivahan',
+    url: 'https://parivahan.gov.in/',
+    domain: 'parivahan.gov.in',
+    http_status: null,
+    status: 'not_checked',
+    checked_at: null,
+    response_time_ms: null,
+    detail: 'Not checked yet',
+  },
+  {
+    id: 'pm_kisan',
+    name: 'PM-KISAN',
+    url: 'https://pmkisan.gov.in/',
+    domain: 'pmkisan.gov.in',
+    http_status: null,
+    status: 'not_checked',
     checked_at: null,
     response_time_ms: null,
     detail: 'Not checked yet',
@@ -52,12 +74,16 @@ export const INITIAL_PORTAL_HEALTH_ITEMS: PortalHealthItem[] = [
 ];
 
 export async function fetchPortalHealth(
-  signal?: AbortSignal
+  signal?: AbortSignal,
+  refresh = false
 ): Promise<PortalHealthApiResponse> {
   let response: Response;
+  const endpoint = refresh
+    ? `${API_BASE_URL}/api/portal-health?refresh=true`
+    : `${API_BASE_URL}/api/portal-health`;
 
   try {
-    response = await fetch(`${API_BASE_URL}/api/portal-health`, {
+    response = await fetch(endpoint, {
       method: 'GET',
       signal,
     });

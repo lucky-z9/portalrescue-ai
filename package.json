@@ -7,7 +7,7 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "typecheck": "tsc -p tsconfig.app.json --noEmit",
-    "test": "node --test frontend_tests/multilingual.test.mjs frontend_tests/voice.test.mjs",
+    "test": "node --test --test-concurrency=1 frontend_tests/multilingual.test.mjs frontend_tests/voice.test.mjs frontend_tests/service_updates.test.mjs frontend_tests/portal_health.test.mjs",
     "preview": "vite preview"
   },
   "dependencies": {

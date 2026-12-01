@@ -13,7 +13,7 @@ if str(BACKEND_DIR) not in sys.path:
 
 import main  # noqa: E402
 from schemas.rescue import RescueRequest  # noqa: E402
-from services import gemini_service, rescue_service  # noqa: E402
+from services import gemini_service, openrouter_service, rescue_service  # noqa: E402
 from services.gemini_service import is_gemini_enabled  # noqa: E402
 from services.official_page_service import clear_scrape_cache  # noqa: E402
 from services.rescue_service import generate_live_rescue_plan  # noqa: E402
@@ -30,9 +30,15 @@ def reset_env_and_caches(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(
         gemini_service, "BACKEND_ENV_PATH", Path("nonexistent_env_for_evidence_only_test")
     )
+    monkeypatch.setattr(
+        openrouter_service, "BACKEND_ENV_PATH", Path("nonexistent_env_for_evidence_only_test")
+    )
     monkeypatch.setenv("SCRAPINGDOG_API_KEY", DUMMY_SCRAPINGDOG_KEY)
     monkeypatch.setenv("GEMINI_API_KEY", "")
     monkeypatch.setenv("GEMINI_ENABLED", "false")
+    monkeypatch.setenv("OPENROUTER_API_KEY", "")
+    monkeypatch.setenv("OPENROUTER_ENABLED", "false")
+    monkeypatch.setenv("AI_PROVIDER", "auto")
 
 
 def test_is_gemini_enabled_respects_empty_key_and_flag(

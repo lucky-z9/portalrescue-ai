@@ -7,7 +7,9 @@ from schemas.extraction import ExtractedWebpageContent
 _WHITESPACE_RE = re.compile(r"\s+")
 _CONTROL_CHARS_RE = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]")
 
-# Tags whose entire subtree should be ignored as non-content / boilerplate
+# Tags whose entire subtree should be ignored as non-content / boilerplate.
+# Note: Do NOT ignore `<form>` because many Indian ASP.NET (.gov.in) portals
+# wrap the entire document body inside a top-level `<form id="form1">`.
 _IGNORED_TAGS = frozenset(
     {
         "script",
@@ -20,7 +22,6 @@ _IGNORED_TAGS = frozenset(
         "header",
         "footer",
         "aside",
-        "form",
         "button",
         "select",
         "option",
@@ -268,3 +269,38 @@ def extract_content_from_html(
         publication_date=publication_date,
         extracted_text=extracted_text,
     )
+
+
+_JS_SHELL_MARKERS = (
+    'id="root"',
+    "id='root'",
+    'id="app"',
+    "id='app'",
+    'id="__next"',
+    "id='__next'",
+    "enable javascript",
+    "you need to enable javascript to run this app",
+    "javascript is required",
+)
+
+
+def detect_js_shell_html(
+    raw_html: str,
+    extracted: ExtractedWebpageContent,
+) -> bool:
+    """
+    Detect whether raw HTML is an empty client-side SPA shell that returned
+    virtually no readable static text but contains JS mount containers or scripts.
+    """
+    stripped_html = (raw_html or "").strip()
+    if len(stripped_html) < 40:
+        return False
+
+    extracted_len = len(extracted.extracted_text.strip())
+    if extracted_len >= 80 or extracted.instructions or len(extracted.paragraphs) >= 2:
+        return False
+
+    lowered = stripped_html.lower()
+    has_script = "<script" in lowered
+    has_shell_marker = any(marker in lowered for marker in _JS_SHELL_MARKERS)
+    return has_script and (has_shell_marker or extracted_len < 40)

@@ -155,10 +155,13 @@ test('Multilingual dictionaries and full-page rendering across 6 languages', asy
         assert.ok(html.includes(dict.about.heading), `LandingPage missing about for ${lang}`);
         assert.ok(html.includes(dict.footer.disclaimer), `LandingPage missing footer for ${lang}`);
 
-        // Voice mic button and privacy disclosure + nearby planned badge must be localized
+        // Voice mic button and privacy disclosure + nearby planned badge + all 6 health cards must be localized
         assert.ok(html.includes(dict.voice.micStartBtn), `Missing visible mic button label for ${lang}`);
         assert.ok(html.includes(dict.voice.privacyDisclosure), `Missing voice privacy disclosure for ${lang}`);
         assert.ok(html.includes(dict.nearbyServices.plannedBadge), `Missing planned badge on nearby services for ${lang}`);
+        assert.ok(html.includes(dict.portalHealth.portalNames.parivahan), `Missing Parivahan portal health card for ${lang}`);
+        assert.ok(html.includes(dict.portalHealth.portalNames.pm_kisan), `Missing PM-KISAN portal health card for ${lang}`);
+        assert.equal(Object.keys(dict.portalHealth.statusLabels).length, 6);
       }
 
       // Every language must produce a distinct rendered page

@@ -18,8 +18,51 @@ from knowledge.privacy import (
 PortalTierOrUnknown = Literal["mvp_supported", "planned", "unknown"]
 
 _ERROR_CODE_PATTERN = re.compile(
-    r"\b(?:error(?:\s*code)?|err|code)\s*[:#-]?\s*([A-Za-z]?\d{2,5}|[A-Za-z]+-\d{2,5})\b",
+    r"(?:error(?:\s*code)?|err|code|त्रुटि|एरर)\s*[:#-]?\s*([A-Za-z]?\d{2,5}|[A-Za-z]+-\d{2,5})\b",
     re.IGNORECASE,
+)
+_TRAILING_ERROR_CODE_PATTERN = re.compile(
+    r"\b([A-Za-z]?\d{2,5})\s*(?:error|err|त्रुटि|एरर)\b",
+    re.IGNORECASE,
+)
+_SPECIFIC_SYMPTOM_TOKENS = (
+    "otp",
+    "biometric",
+    "facerd",
+    "face auth",
+    "face authentication",
+    "login",
+    "mpin",
+    "status",
+    "payment",
+    "dbt",
+    "pfms",
+    "refund",
+    "link",
+    "linking",
+    "update",
+    "renewal",
+    "installment",
+    "land",
+    "deadline",
+    "last date",
+    "eligibility",
+    "blocked",
+    "failed",
+    "timeout",
+    "verify",
+    "verification",
+    "ekyc",
+    "e-kyc",
+    "locked",
+    "unlock",
+    "registration",
+    "grievance",
+    "correction",
+    "त्रुटि",
+    "एरर",
+    "भुगतान",
+    "केवाईसी",
 )
 _ACADEMIC_YEAR_PATTERN = re.compile(
     r"\b(20\d{2}\s*[-/]\s*(?:20)?\d{2})\b"
@@ -116,6 +159,7 @@ class SearchIntentPlan(BaseModel):
     is_mvp_supported: bool = False
     allowed_domains: list[str] = Field(default_factory=list)
     service: Optional[str] = None
+    problem_category: Optional[str] = None
     error_code: Optional[str] = None
     state: Optional[str] = None
     rto: Optional[str] = None
@@ -132,7 +176,42 @@ class SearchIntentPlan(BaseModel):
 
 def _extract_error_code(text: str) -> Optional[str]:
     match = _ERROR_CODE_PATTERN.search(text)
-    return match.group(1) if match else None
+    if match:
+        return match.group(1)
+    trailing = _TRAILING_ERROR_CODE_PATTERN.search(text)
+    if trailing:
+        candidate = trailing.group(1)
+        if not re.fullmatch(r"20\d{2}", candidate):
+            return candidate
+    return None
+
+
+def _extract_problem_category(
+    text: str,
+    portal: Optional[PortalDefinition],
+    service: Optional[str],
+    error_code: Optional[str],
+) -> str:
+    lowered = text.lower()
+    if any(k in lowered for k in ("face auth", "face authentication", "facerd", "biometric", "बायोमेट्रिक", "फेस")):
+        return "Face Authentication / Biometric Error"
+    if any(k in lowered for k in ("e-kyc", "ekyc", "otp", "aadhaar auth", "केवाईसी")):
+        return "e-KYC / Aadhaar Verification"
+    if any(k in lowered for k in ("dbt", "pfms", "payment", "installment", "refund", "fee", "भुगतान", "किस्त")):
+        return "Payment / DBT / Fee Reconciliation"
+    if any(kw in lowered for kw in _NSP_DEADLINE_KEYWORDS):
+        return "Deadlines & Eligibility"
+    if any(k in lowered for k in ("otr", "registration", "renewal", "correction", "update", "link", "linking")):
+        return "Registration, Linking, or Renewal"
+    if any(k in lowered for k in ("status", "pending", "grievance", "rejected", "verification")):
+        return "Application Status & Grievance"
+    if error_code or any(k in lowered for k in ("login", "mpin", "server", "timeout", "down", "blocked")):
+        return "Portal Access / Technical Error"
+    if service:
+        return service
+    if portal is not None:
+        return "General Portal Troubleshooting"
+    return "Unidentified Portal / Ambiguous Query"
 
 
 def _extract_academic_year(text: str) -> Optional[str]:
@@ -254,6 +333,7 @@ def _evaluate_clarifications(
     portal: Optional[PortalDefinition],
     redacted_question: str,
     service: Optional[str],
+    error_code: Optional[str],
     state: Optional[str],
     rto: Optional[str],
     scheme: Optional[str],
@@ -263,7 +343,11 @@ def _evaluate_clarifications(
     questions: list[str] = []
 
     if portal is None:
-        return missing, questions
+        missing.append("portal")
+        questions.append(
+            "Which Indian government portal or scheme is your problem about (such as NSP, Parivahan, PM-KISAN, UIDAI, Income Tax, or UMANG)?"
+        )
+        return missing, filter_safe_clarifications(questions)
 
     lowered = redacted_question.lower()
 
@@ -295,6 +379,18 @@ def _evaluate_clarifications(
             questions.append(
                 "Which PM-KISAN service do you need help with (such as e-KYC, beneficiary status, land seeding, or new registration)?"
             )
+
+    # For any identified portal where query gives neither service, error code, nor a specific symptom
+    if (
+        not missing
+        and service is None
+        and error_code is None
+        and not any(token in lowered for token in _SPECIFIC_SYMPTOM_TOKENS)
+    ):
+        missing.append("error_or_symptom")
+        questions.append(
+            "What exact error code or on-screen message are you seeing on this portal?"
+        )
 
     return missing, filter_safe_clarifications(questions)
 
@@ -358,6 +454,9 @@ def build_search_intent(context: QueryContextInput) -> SearchIntentPlan:
 
     service = context.service or _extract_service(redacted_question, portal)
     error_code = context.error_code or _extract_error_code(redacted_question)
+    problem_category = _extract_problem_category(
+        redacted_question, portal, service, error_code
+    )
     state = context.state or _extract_state(redacted_question)
     rto = context.rto or _extract_rto(redacted_question)
     scheme = context.scheme or _extract_scheme(redacted_question)
@@ -367,6 +466,7 @@ def build_search_intent(context: QueryContextInput) -> SearchIntentPlan:
         portal=portal,
         redacted_question=redacted_question,
         service=service,
+        error_code=error_code,
         state=state,
         rto=rto,
         scheme=scheme,
@@ -394,6 +494,7 @@ def build_search_intent(context: QueryContextInput) -> SearchIntentPlan:
         is_mvp_supported=portal_tier == "mvp_supported",
         allowed_domains=list(portal.trusted_domains) if portal else [],
         service=service,
+        problem_category=problem_category,
         error_code=error_code,
         state=state,
         rto=rto,

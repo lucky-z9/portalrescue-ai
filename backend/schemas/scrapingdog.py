@@ -1,4 +1,4 @@
-from typing import Optional
+from typing import Literal, Optional
 
 from pydantic import BaseModel, Field, field_validator
 
@@ -45,6 +45,30 @@ class ScrapingdogSearchResultItem(BaseModel):
     normalized_domain: Optional[str] = None
 
 
+class ScrapingdogAiOverviewReference(BaseModel):
+    """Official-domain-validated reference cited inside Scrapingdog Google AI Overview."""
+
+    title: str
+    link: str
+    snippet: str = ""
+    source: Optional[str] = None
+    matched_portal_id: Optional[str] = None
+    normalized_domain: Optional[str] = None
+    index: Optional[int] = None
+
+
+class ScrapingdogAiOverview(BaseModel):
+    """Structured Google AI Overview payload retrieved inline or via /google/ai_overview."""
+
+    available: bool = False
+    summary_text: str = ""
+    text_blocks: list[str] = Field(default_factory=list)
+    references: list[ScrapingdogAiOverviewReference] = Field(default_factory=list)
+    total_references_count: int = 0
+    rejected_references_count: int = 0
+    source_mode: Literal["inline", "fallback_endpoint", "none"] = "none"
+
+
 class ScrapingdogSearchResponse(BaseModel):
     """Structured response from Scrapingdog Google Search without exposing secrets."""
 
@@ -62,3 +86,32 @@ class ScrapingdogSearchResponse(BaseModel):
     rejected_count: int
     credit_info: dict[str, str] = Field(default_factory=dict)
     results: list[ScrapingdogSearchResultItem] = Field(default_factory=list)
+    ai_overview: Optional[ScrapingdogAiOverview] = None
+
+
+class ScrapingdogNewsResultItem(BaseModel):
+    """Normalized news result item returned by Scrapingdog Google News API v2."""
+
+    title: str
+    link: str
+    source: Optional[str] = None
+    authors: list[str] = Field(default_factory=list)
+    date: Optional[str] = None
+    snippet: str = ""
+    thumbnail: Optional[str] = None
+    rank: Optional[int] = None
+    normalized_domain: Optional[str] = None
+
+
+class ScrapingdogNewsResponse(BaseModel):
+    """Structured response from Scrapingdog Google News API v2 without exposing secrets."""
+
+    query: str
+    country: str = "in"
+    language: str = "en"
+    cached: bool = False
+    http_status: int
+    total_count: int
+    rejected_count: int = 0
+    credit_info: dict[str, str] = Field(default_factory=dict)
+    news_results: list[ScrapingdogNewsResultItem] = Field(default_factory=list)

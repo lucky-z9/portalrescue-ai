@@ -15,7 +15,7 @@ import main  # noqa: E402
 from schemas.evidence import EvidenceBundle, EvidenceItem  # noqa: E402
 from schemas.gemini import GeminiRescuePlan, GeminiSolutionStep  # noqa: E402
 from schemas.rescue import RescueRequest  # noqa: E402
-from services import gemini_service  # noqa: E402
+from services import gemini_service, openrouter_service  # noqa: E402
 from services.gemini_service import (  # noqa: E402
     DEFAULT_GEMINI_MODEL,
     GeminiServiceError,
@@ -35,8 +35,14 @@ DUMMY_SCRAPINGDOG_KEY = "dummy_scrapingdog_key_never_leak_888"
 def reset_state(monkeypatch: pytest.MonkeyPatch) -> None:
     clear_search_cache()
     clear_scrape_cache()
+    monkeypatch.setattr(
+        openrouter_service, "BACKEND_ENV_PATH", Path("nonexistent_env_for_gemini_test")
+    )
     monkeypatch.setenv("GEMINI_API_KEY", DUMMY_GEMINI_KEY)
     monkeypatch.setenv("SCRAPINGDOG_API_KEY", DUMMY_SCRAPINGDOG_KEY)
+    monkeypatch.setenv("OPENROUTER_API_KEY", "")
+    monkeypatch.setenv("OPENROUTER_ENABLED", "false")
+    monkeypatch.setenv("AI_PROVIDER", "gemini")
     monkeypatch.delenv("GEMINI_ENABLED", raising=False)
     monkeypatch.delenv("GEMINI_MODEL", raising=False)
 

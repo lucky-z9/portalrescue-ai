@@ -9,6 +9,7 @@ import type {
   HowItWorksStep,
   OfficialSourceReference,
   PortalReachabilityStatus,
+  PortalScraperHealthStatus,
   RescueChecklistItem,
   ServiceDiscoveryItem,
 } from '../types/portal';
@@ -154,12 +155,24 @@ export interface TranslationDictionary {
     accessibilityNoteMobile: string;
     defaultDetail: string;
     fallbackError: string;
+    overallHealthyLabel: string;
+    overallPartialLabel: string;
+    overallDegradedLabel: string;
+    overallCheckingLabel: string;
+    verifiedSummaryLabel: string;
+    directCheckLabel: string;
+    scraperCheckLabel: string;
+    responseTimeLabel: string;
+    pendingLabel: string;
+    scraperStatusLabels: Record<PortalScraperHealthStatus, string>;
     statusLabels: Record<PortalReachabilityStatus, string>;
     portalNames: {
       uidai: string;
       incometax: string;
       nsp: string;
       umang: string;
+      parivahan: string;
+      pm_kisan: string;
     };
   };
   disruptionFeed: {
@@ -167,15 +180,31 @@ export interface TranslationDictionary {
     heading: string;
     subcopy: string;
     viewAllBtn: string;
+    loadLiveBtn: string;
+    refreshBtn: string;
+    loadingText: string;
+    lastFetchedLabel: string;
+    cacheFreshLabel: string;
+    cacheCachedLabel: string;
+    readyTitle: string;
+    readyDetail: string;
+    demoToggleShowBtn: string;
+    demoToggleHideBtn: string;
+    demoActiveNotice: string;
     notConnectedTitle: string;
     notConnectedDetail: string;
     sampleBannerContinuation: string;
     searchPlaceholder: string;
     searchAriaLabel: string;
+    searchLiveBtn: string;
+    portalFilterLabel: string;
+    portalFilterAriaLabel: string;
     sourceFilterLabel: string;
     sourceFilterAriaLabel: string;
     categoryAriaLabel: string;
     resetFiltersBtn: string;
+    retryBtn: string;
+    errorFallback: string;
     noteText: string;
     emptyAnnouncementsHeading: string;
     emptyDefaultHeading: string;
@@ -183,10 +212,14 @@ export interface TranslationDictionary {
     sampleBadgePrefix: string;
     portalLabel: string;
     sourceLabel: string;
+    publishedDateLabel: string;
+    eventDateLabel: string;
+    dateUnavailable: string;
     openInWorkspace: string;
     originalSource: string;
     tabs: { id: DisruptionCategory; label: string }[];
     sourceTypes: { id: DisruptionSourceType; label: string }[];
+    portalOptions: { id: string; label: string }[];
     samples: DisruptionItem[];
   };
   nearbyServices: {
@@ -350,6 +383,44 @@ export interface TranslationDictionary {
         extraction_failed: string;
       };
       verificationLabels: Record<string, string>;
+      structured: {
+        problemHeading: string;
+        categoryLabel: string;
+        serviceLabel: string;
+        reportedIssueLabel: string;
+        addressesProblemYes: string;
+        addressesProblemNo: string;
+        evidenceSummaryHeading: string;
+        sourceKindLabels: {
+          extracted_webpage: string;
+          search_snippet: string;
+          mixed: string;
+          demo_sample: string;
+          none: string;
+        };
+        conflictWarningHeading: string;
+        homepageWarningHeading: string;
+        duplicatesRemovedNote: string;
+        nextStepsHeading: string;
+        sourceSupportPrefix: string;
+        stepEvidenceLabels: {
+          full_webpage: string;
+          search_snippet: string;
+          demo_sample: string;
+        };
+        noStepsNotice: string;
+        requirementsHeading: string;
+        warningsHeading: string;
+        evidenceStatusHeading: string;
+        clarificationNeededHeading: string;
+        statusLabels: {
+          'Official information extracted': string;
+          'Official search snippet only': string;
+          'Insufficient evidence': string;
+          'Conflicting official information': string;
+          'Source unavailable': string;
+        };
+      };
     };
     initialSampleMessages: {
       userText: string;

@@ -432,11 +432,14 @@ test('Phase 2 browser Web Speech input, output, modality, privacy, and error han
       assert.equal(synthSnap.playbackState, 'speaking');
     });
 
-    await t.test('Evidence-only speakable text covers problem, steps, warnings, sufficiency across 6 languages without URLs or JSON', () => {
+    await t.test('Concise speakable text includes ONLY outcome, next steps, and safety warning across all 6 languages', () => {
       const enDict = i18nMod.getTranslation('en');
       const liveResp = createMockEvidenceOnlyResponse({
         title: 'NSP Face Auth Error 904',
-        likely_cause: 'Outdated AadhaarFaceRD app on device.',
+        assistant_message: 'Update the AadhaarFaceRD app on your phone and unlock your Aadhaar biometrics before retrying.',
+        explanation: 'Aadhaar face scan needs the latest app version.',
+        ai_status_notice: 'Synthesized from retrieved official Scrapingdog evidence using OpenRouter (openai/gpt-4o-mini).',
+        timeline_timestamp: 'Checked: 01 Dec 2026, 05:00 UTC',
         warning_text:
           'Never share your Aadhaar number, OTP, or password. Check https://scholarships.gov.in directly {"debug":"ignore"}.',
       });
@@ -448,35 +451,73 @@ test('Phase 2 browser Web Speech input, output, modality, privacy, and error han
       const speakable = speechTextMod.buildSpeakableResponseText(liveResp, 'en', enDict);
       assert.equal(speakable.hasEvidence, true);
       assert.equal(speakable.speechLocale, 'en-IN');
+      // Must include outcome + actionable steps + essential safety warning
+      assert.ok(speakable.text.includes('Update the AadhaarFaceRD app on your phone'));
+      assert.ok(speakable.text.includes('Install latest AadhaarFaceRD app'));
+      assert.ok(speakable.text.includes('Never share your Aadhaar number, OTP, or password'));
+      // Must EXCLUDE raw URLs, JSON, status labels, section headings, timestamps, provider/model names, and source metadata
       assert.ok(!/https?:\/\//i.test(speakable.text), 'Speakable text must strip raw https URLs');
       assert.ok(!/"debug"\s*:/i.test(speakable.text), 'Speakable text must strip technical JSON');
-      assert.ok(speakable.text.includes(enDict.voice.output.evidenceSufficientLabel));
-      assert.ok(speakable.text.includes('National Scholarship Portal'));
-      assert.ok(speakable.text.includes('904'));
-      assert.ok(speakable.text.includes('Install latest AadhaarFaceRD app'));
-      assert.ok(speakable.text.includes(enDict.voice.output.warningsPrefix));
-      assert.ok(speakable.text.includes(enDict.workspace.banners.evidenceOnlyNotice));
+      assert.ok(!/Official information extracted/i.test(speakable.text));
+      assert.ok(!/Source support:/i.test(speakable.text));
+      assert.ok(!/OpenRouter|Scrapingdog|Gemini|openai\/gpt-4o-mini/i.test(speakable.text));
+      assert.ok(!/01 Dec 2026/i.test(speakable.text));
+      assert.ok(!speakable.text.includes(enDict.workspace.banners.evidenceOnlyNotice));
 
       // Deduplicate safety note so repeated privacy sentences are not spoken twice
       const aadhaarMentions = speakable.text.match(/Never share your Aadhaar number, OTP, or password/gi) ?? [];
       assert.equal(aadhaarMentions.length, 1);
 
-      // Works across all 6 supported UI languages with matching speechLocale
+      // Replay uses the exact same concise text cleanly across all 6 UI languages
+      const replaySynthCalls = [];
       for (const [uiLang, expectedLocale] of SIX_LANGUAGES) {
         const dict = i18nMod.getTranslation(uiLang);
         const localized = speechTextMod.buildSpeakableResponseText(liveResp, uiLang, dict);
         assert.equal(localized.speechLocale, expectedLocale);
-        assert.ok(localized.text.includes(dict.voice.output.evidenceSufficientLabel));
-        assert.ok(localized.text.includes(dict.voice.output.problemPrefix));
-        assert.ok(localized.text.includes(dict.voice.output.warningsPrefix));
+        assert.ok(localized.text.includes('Install latest AadhaarFaceRD app'));
+        assert.ok(!/Official information extracted/i.test(localized.text));
+        assert.ok(!/Source support:/i.test(localized.text));
+        replaySynthCalls.push({ text: localized.text, locale: localized.speechLocale });
       }
+      assert.equal(replaySynthCalls.length, 6);
 
-      // No reliable evidence found -> clearly announces insufficient evidence without guessing
+      // Replay integration: VoiceSynthesisController replay emits identical concise text
+      const queuedTexts = [];
+      const replayCtrl = sessionMod.createVoiceSynthesisController({
+        getSynth: () => ({
+          getVoices: () => [{ name: 'India Voice', lang: 'en-IN', localService: true }],
+          speak: (utt) => {
+            queuedTexts.push(utt.text);
+            utt.onstart?.();
+          },
+          cancel: () => {},
+          pause: () => {},
+          resume: () => {},
+        }),
+        getUtteranceCtor: () =>
+          class {
+            constructor(text) {
+              this.text = text;
+              this.lang = '';
+              this.voice = null;
+              this.onstart = null;
+              this.onend = null;
+              this.onerror = null;
+            }
+          },
+        onChange: () => {},
+      });
+      replayCtrl.play(speakable.text, speakable.speechLocale);
+      replayCtrl.replay();
+      assert.equal(queuedTexts.length, 2);
+      assert.equal(queuedTexts[1], speakable.text);
+
+      // No reliable evidence found -> concise insufficiency outcome without internal headings or status codes
       const emptyResp = createMockEvidenceOnlyResponse({
         verification_status: 'unconfirmed',
         verification_label: 'INSUFFICIENT EVIDENCE',
         evidence_status: 'no_search_results',
-        assistant_message: 'No search results were returned for the official query.',
+        assistant_message: 'Official pages did not confirm a fix for this issue yet.',
         evidence_bundle: {
           ...liveResp.evidence_bundle,
           retrieval_status: 'no_search_results',
@@ -489,8 +530,8 @@ test('Phase 2 browser Web Speech input, output, modality, privacy, and error han
       });
       const emptySpeakable = speechTextMod.buildSpeakableResponseText(emptyResp, 'en', enDict);
       assert.equal(emptySpeakable.hasEvidence, false);
-      assert.ok(emptySpeakable.text.includes(enDict.voice.output.evidenceInsufficientLabel));
-      assert.ok(emptySpeakable.text.includes(enDict.workspace.resultCard.insufficientEvidenceHeading));
+      assert.ok(emptySpeakable.text.includes('Official pages did not confirm a fix for this issue yet.'));
+      assert.ok(!/Insufficient evidence/i.test(emptySpeakable.text));
     });
 
     await t.test('Rescue API submission sends JSON question text only (no audio uploads)', async () => {
@@ -652,6 +693,118 @@ test('Phase 2 browser Web Speech input, output, modality, privacy, and error han
       assert.ok(voiceHtml.includes(enDict.voice.output.stopBtn));
       assert.ok(voiceHtml.includes(enDict.voice.output.replayBtn));
       assert.ok(voiceHtml.includes('https://scholarships.gov.in/faq'));
+    });
+
+    await t.test('Structured rescue response Sections A-F render cleanly and drive speech summary without URLs', () => {
+      const enDict = i18nMod.getTranslation('en');
+      const hiDict = i18nMod.getTranslation('hi');
+
+      const structuredResp = createMockEvidenceOnlyResponse({
+        structured_rescue: {
+          problem_identified: {
+            portal_name: 'National Scholarship Portal (NSP)',
+            portal_id: 'nsp',
+            portal_support_tier: 'mvp_supported',
+            service_name: 'Face Authentication',
+            troubleshooting_category: 'Face Authentication / Biometric Error',
+            reported_issue: 'NSP error 904',
+            error_code: '904',
+            short_explanation: 'Detected portal: National Scholarship Portal (NSP). Detected error code: 904.',
+            missing_information: [],
+            evidence_addresses_problem: true,
+          },
+          evidence_summary: {
+            what_sources_confirm: 'Extracted official webpage confirms updating UIDAI AadhaarFaceRD App.',
+            evidence_source_kind: 'mixed',
+            extracted_page_count: 1,
+            snippet_count: 1,
+            failed_count: 0,
+            duplicate_sources_removed: 1,
+            rejected_unapproved_urls_count: 1,
+            homepage_only_warning: null,
+            conflicting_information_detected: false,
+            conflict_notes: [],
+            source_references: ['NSP Student Announcements (Extracted webpage)'],
+          },
+          recommended_steps: [
+            {
+              step_number: 1,
+              title: 'Update UIDAI AadhaarFaceRD App',
+              instruction: 'Install the latest UIDAI AadhaarFaceRD app from https://play.google.com/store before retrying.',
+              mobile_text: 'Install the latest UIDAI AadhaarFaceRD app.',
+              supporting_source_title: 'NSP Student Announcements',
+              supporting_source_url: 'https://scholarships.gov.in/faq',
+              evidence_type: 'full_webpage',
+            },
+          ],
+          required_documents_or_conditions: {
+            has_confirmed_requirements: true,
+            items: [
+              {
+                requirement: 'Keep active OTR Reference Number ready before proceeding.',
+                requirement_type: 'condition',
+                supporting_source_title: 'NSP Student Announcements',
+                supporting_source_url: 'https://scholarships.gov.in/faq',
+                evidence_type: 'full_webpage',
+              },
+            ],
+            status_note: 'Confirmed 1 requirement/condition note(s) from retrieved official webpage(s).',
+          },
+          warnings_and_precautions: {
+            items: [
+              'Never share your Aadhaar number, OTP, password, PIN, or banking credentials.',
+              'Verify every action directly on the linked official .gov.in portal before submitting applications or fees.',
+            ],
+            sensitive_data_never_requested_note:
+              'PortalRescue AI will never ask for Aadhaar numbers, OTPs, passwords, or banking credentials.',
+          },
+          evidence_status: {
+            code: 'sufficient_evidence',
+            label: 'Official information extracted',
+            detail: 'Extracted full webpage evidence from 1 official page(s).',
+            clarification_needed: false,
+            clarification_questions: [],
+          },
+        },
+      });
+
+      const structuredSpeechEn = speechTextMod.buildSpeakableResponseText(structuredResp, 'en', enDict);
+      assert.ok(!/https?:\/\//i.test(structuredSpeechEn.text));
+      assert.ok(!/Official information extracted/i.test(structuredSpeechEn.text));
+      assert.ok(!/NSP Student Announcements/i.test(structuredSpeechEn.text));
+      assert.ok(structuredSpeechEn.text.includes('Install the latest UIDAI AadhaarFaceRD app'));
+      assert.ok(structuredSpeechEn.text.includes('Never share your Aadhaar number'));
+
+      const structuredSpeechHi = speechTextMod.buildSpeakableResponseText(structuredResp, 'hi', hiDict);
+      assert.equal(structuredSpeechHi.speechLocale, 'hi-IN');
+      assert.ok(structuredSpeechHi.text.includes('Install the latest UIDAI AadhaarFaceRD app'));
+      assert.ok(!structuredSpeechHi.text.includes(hiDict.workspace.resultCard.structured.statusLabels['Official information extracted']));
+
+      const structuredWorkspaceHtml = renderToStaticMarkup(
+        React.createElement(
+          langCtxMod.LanguageProvider,
+          { initialLanguage: 'en' },
+          React.createElement(
+            MemoryRouter,
+            {
+              initialEntries: [
+                {
+                  pathname: '/workspace',
+                  state: { rescueResponse: structuredResp, inputMode: 'typed' },
+                },
+              ],
+            },
+            React.createElement(workspaceMod.RescueWorkspacePage)
+          )
+        )
+      );
+      assert.ok(structuredWorkspaceHtml.includes(enDict.workspace.resultCard.structured.problemHeading));
+      assert.ok(structuredWorkspaceHtml.includes(enDict.workspace.resultCard.structured.evidenceSummaryHeading));
+      assert.ok(structuredWorkspaceHtml.includes(enDict.workspace.resultCard.structured.nextStepsHeading));
+      assert.ok(structuredWorkspaceHtml.includes(enDict.workspace.resultCard.structured.requirementsHeading));
+      assert.ok(structuredWorkspaceHtml.includes(enDict.workspace.resultCard.structured.warningsHeading));
+      assert.ok(structuredWorkspaceHtml.includes(enDict.workspace.resultCard.structured.evidenceStatusHeading));
+      assert.ok(structuredWorkspaceHtml.includes('NSP Student Announcements'));
     });
   } finally {
     await vite.close();
